@@ -1,0 +1,58 @@
+{
+  "8904132930766": {
+    "product_name": "Alan's Potato Chips Cream & Onion Flavour",
+    "category": "Snacks",
+    "mrp": 10.0,
+    "net_qty_value": 25.0,
+    "net_qty_unit": "g",
+    "unit_price": 0.4,
+    "pkd_date": "15/07/26",
+    "use_by_date": "",
+    "lot_no": "CVG2609A",
+    "fssai": "10012022001235",
+    "customer_care": "18008910002 / CC.RRL@RIL.COM",
+    "compliance_label": "GREEN"
+  },
+  "8904004409277": {
+    "product_name": "Haldiram's Ringz",
+    "category": "Snacks",
+    "mrp": 5.0,
+    "net_qty_value": 17.0,
+    "net_qty_unit": "g",
+    "unit_price": 0.29,
+    "pkd_date": "19/11/2026",
+    "use_by_date": "19/03/2027",
+    "lot_no": "CGFK19",
+    "fssai": "10014011001919",
+    "customer_care": "0120-2400286 / CUSTOMERCARE@HALDIRAM.COM",
+    "compliance_label": "GREEN"
+  },
+  "8901719139949": {
+    "product_name": "Parle 20-20 Butter Cookies",
+    "category": "Biscuits & Cookies",
+    "mrp": 0.0,
+    "net_qty_value": 0.0,
+    "net_qty_unit": "g",
+    "unit_price": 0.0,
+    "pkd_date": "",
+    "use_by_date": "",
+    "lot_no": "",
+    "fssai": "",
+    "customer_care": "",
+    "compliance_label": "GREEN"
+  },
+  "8901063093676": {
+    "product_name": "Britannia Good Day Biscuit",
+    "category": "Biscuits & Cookies",
+    "mrp": 5.0,
+    "net_qty_value": 0.0,
+    "net_qty_unit": "g",
+    "unit_price": 0.14,
+    "pkd_date": "",
+    "use_by_date": "",
+    "lot_no": "",
+    "fssai": "10015043001129",
+    "customer_care": "1-800-4254449 / 1-800-30004530 / feedback@britindia.com",
+    "compliance_label": "GREEN"
+  }
+}
