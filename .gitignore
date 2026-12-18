@@ -84,3 +84,5 @@ android-sdk/
 backend/.env
 backend/static/audio/*.mp3
 backend/static/reports/*.pdf
+
+.env

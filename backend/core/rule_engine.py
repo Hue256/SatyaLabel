@@ -10,8 +10,13 @@ except ModuleNotFoundError:
     from schemas import ExtractedLabel, RiskLevel, ViolationItem
 
 
-DATE_FORMATS = ("%d/%m/%Y", "%d-%m-%Y", "%m/%Y", "%b %Y", "%B %Y", "%Y-%m-%d")
-
+DATE_FORMATS = (
+    "%d/%m/%Y", "%d/%m/%y",
+    "%d-%m-%Y", "%d-%m-%y",
+    "%m/%Y", "%m/%y",
+    "%b %Y", "%B %Y", "%b %y", "%B %y",
+    "%Y-%m-%d",
+)
 
 def _parse_date(value: Optional[str]) -> Optional[date]:
     if not value:

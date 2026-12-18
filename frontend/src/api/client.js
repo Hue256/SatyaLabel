@@ -6,6 +6,21 @@ export function resolveAssetUrl(path) {
   return `${BACKEND_URL}${path}`;
 }
 
+export async function auditByBarcode(barcode) {
+  const code = (barcode || "").trim();
+  if (!code) throw new Error("Please enter a valid EAN-13 barcode.");
+  const response = await fetch(`${BACKEND_URL}/api/audit/barcode`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ barcode: code }),
+  });
+  const payload = await response.json();
+  if (!response.ok) {
+    throw new Error(payload.detail || "The barcode audit could not be completed.");
+  }
+  return payload;
+}
+
 export async function auditLabel(frontImage, backImage) {
   if (!frontImage) throw new Error("A front label image is required.");
   const form = new FormData();
