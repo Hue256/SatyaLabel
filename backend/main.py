@@ -224,15 +224,16 @@ async def audit_by_barcode(payload: BarcodeRequest) -> AuditResponse:
         mrp=record.get("mrp"),
         net_qty_value=record.get("net_qty_value"),
         net_qty_unit=record.get("net_qty_unit"),
-        printed_unit_price=record.get("unit_price"),
-        mfg_date=_normalize_date(record.get("pkd_date")),
-        exp_date=_normalize_date(record.get("use_by_date")),
-        batch_no=record.get("lot_no"),
-        fssai_no=record.get("fssai"),
+        printed_unit_price=record.get("printed_unit_price", record.get("unit_price")),
+        mfg_date=_normalize_date(record.get("mfg_date") or record.get("pkd_date")),
+        exp_date=_normalize_date(record.get("exp_date") or record.get("use_by_date")),
+        batch_no=record.get("batch_no") or record.get("lot_no"),
+        fssai_no=record.get("fssai_no") or record.get("fssai"),
         manufacturer=record.get("manufacturer"),
         customer_care=record.get("customer_care"),
-        confidence=1.0,
+        confidence=record.get("confidence", 0.8 if extraction_mode == "open_food_facts" else 1.0),
     )
+
 
     exempt = is_rule_26_exempt(extracted)
     violations = enrich_violations(validate_label(extracted, rule_26_exempt=exempt), extracted)

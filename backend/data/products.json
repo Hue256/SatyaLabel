@@ -1,8 +1,64 @@
 {
+  "8906017861270": {
+    "product_name": "Bisk Farm Tiffun",
+    "mrp": 5.0,
+    "net_qty_value": 17.0,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.29,
+    "mfg_date": "15/10/26",
+    "exp_date": "14/02/27",
+    "batch_no": "QPUO02B",
+    "fssai_no": "10012031000164",
+    "manufacturer": "Saj Food Products Pvt. Ltd.",
+    "customer_care": "www.biskfarm.com",
+    "confidence": 1.0
+  },
+  "8909081001345": {
+    "product_name": "Bingo! Mad Angles Red Alert!",
+    "mrp": 5.0,
+    "net_qty_value": 13.5,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.37,
+    "mfg_date": "15/10/26",
+    "exp_date": "12/04/27",
+    "batch_no": "OP11516A",
+    "fssai_no": "10012031000312",
+    "manufacturer": "ITC Limited",
+    "customer_care": "1800 425 444 444 / itccares@itc.in",
+    "confidence": 1.0
+  },
+  "8909081015182": {
+    "product_name": "Sunfeast Bounce Choco Creme",
+    "mrp": 5.0,
+    "net_qty_value": 25.0,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.2,
+    "mfg_date": "27/07/26",
+    "exp_date": "22/01/27",
+    "batch_no": "0231B14",
+    "fssai_no": "10012031000312",
+    "manufacturer": "ITC Limited",
+    "customer_care": "1800 425 444 444 / itccares@itc.in",
+    "confidence": 1.0
+  },
+  "8906115880815": {
+    "product_name": "Marino Magic Byte Vanilla Cake with Choco Cream",
+    "mrp": 5.0,
+    "net_qty_value": 17.0,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.29,
+    "mfg_date": "04/10/26",
+    "exp_date": "03/02/27",
+    "batch_no": "A043RN",
+    "fssai_no": "10015047000508",
+    "manufacturer": "Marino Food Products Pvt. Ltd.",
+    "customer_care": "+91 97097 01013 / customercare@marino.co.in",
+    "confidence": 1.0
+  },
   "8901063371250": {
     "product_name": "Britannia Marie Gold",
     "category": "Biscuits",
-    "mrp": 10.00,
+    "mrp": 10.0,
     "net_qty_value": 68.9,
     "net_qty_unit": "g",
     "unit_price": 0.14,
@@ -16,10 +72,10 @@
   "2000000000017": {
     "product_name": "Demo Expired Biscuit Pack",
     "category": "Biscuits",
-    "mrp": 20.00,
+    "mrp": 20.0,
     "net_qty_value": 100.0,
     "net_qty_unit": "g",
-    "unit_price": 0.20,
+    "unit_price": 0.2,
     "pkd_date": "01/01/25",
     "use_by_date": "01/06/25",
     "lot_no": "EXP001",
@@ -44,7 +100,7 @@
   "2000000000031": {
     "product_name": "Demo Invalid FSSAI Juice",
     "category": "Beverage",
-    "mrp": 35.00,
+    "mrp": 35.0,
     "net_qty_value": 250.0,
     "net_qty_unit": "ml",
     "unit_price": 0.14,
@@ -58,7 +114,7 @@
   "2000000000048": {
     "product_name": "Demo Unit Price Mismatch Chips",
     "category": "Snacks",
-    "mrp": 20.00,
+    "mrp": 20.0,
     "net_qty_value": 50.0,
     "net_qty_unit": "g",
     "unit_price": 0.85,
@@ -67,20 +123,6 @@
     "lot_no": "UPM04",
     "fssai": "10015043001129",
     "customer_care": "1800-425-4449",
-    "compliance_label": "AMBER"
-  },
-  "2000000000055": {
-    "product_name": "Demo No Customer Care Noodles",
-    "category": "Snacks",
-    "mrp": 14.00,
-    "net_qty_value": 70.0,
-    "net_qty_unit": "g",
-    "unit_price": 0.20,
-    "pkd_date": "01/12/26",
-    "use_by_date": "01/09/27",
-    "lot_no": "NOCC05",
-    "fssai": "10015043001129",
-    "customer_care": null,
     "compliance_label": "AMBER"
   }
 }
