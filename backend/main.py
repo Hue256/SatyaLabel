@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import json
+import re 
+import urllib.error 
+import urllib.request
+
 import asyncio
 import logging
 import os
@@ -15,7 +20,7 @@ try:
     from backend.core.rule_engine import score_label, validate_label
     from backend.rag.statutory_rag import enrich_violations, is_rule_26_exempt
     from backend.reports.ingram_pdf import generate_ingram_pdf
-    from backend.schemas import AuditResponse
+    from backend.schemas import AuditResponse, ExtractedLabel
     from backend.vision.extractor import extract_label
     from backend.vision.preprocessor import preprocess_for_vision
     from backend.voice.tts_engine import generate_audio_files
@@ -23,7 +28,7 @@ except ModuleNotFoundError:
     from core.rule_engine import score_label, validate_label
     from rag.statutory_rag import enrich_violations, is_rule_26_exempt
     from reports.ingram_pdf import generate_ingram_pdf
-    from schemas import AuditResponse
+    from schemas import AuditResponse, ExtractedLabel
     from vision.extractor import extract_label
     from vision.preprocessor import preprocess_for_vision
     from voice.tts_engine import generate_audio_files
@@ -135,5 +140,112 @@ async def audit_label(front_image: UploadFile = File(...), back_image: UploadFil
     )
     audio_files = await generate_audio_files(response.summary_te, response.summary_hi, audit_id, response.summary_en)
     response.audio_url = {language: (f"/static/audio/{filename}" if filename else None) for language, filename in audio_files.items()}
+    response.pdf_url = f"/static/reports/{generate_ingram_pdf(response, audit_id)}"
+    return response
+
+
+class _BarcodeRequest(_SpeakBaseModel):
+    barcode: str
+
+def _parse_quantity(qty_text: str | None) -> tuple[float | None, str | None]:
+    if not qty_text:
+        return None, None
+    match = re.search(r"(\d+(?:\.\d+)?)\s*([a-zA-Z]+)", qty_text)
+    if not match:
+        return None, None
+    return float(match.group(1)), match.group(2).lower()
+
+def _fetch_open_food_facts(barcode: str) -> ExtractedLabel | None:
+    url = (
+        f"https://world.openfoodfacts.org/api/v2/product/{barcode}"
+        "?fields=code,product_name,product_name_en,brands,quantity,ingredients_text"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "SatyaLabel/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            print(f"[OFF v2] barcode={barcode} status={resp.status}")
+            payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        print(f"[OFF v2] barcode={barcode} HTTP error={exc.code}: {exc.reason}")
+        return None
+    except Exception as exc:
+        print(f"[OFF v2] barcode={barcode} request error: {exc}")
+        return None
+
+    if payload.get("status") != 1 or not payload.get("product"):
+        print(f"[OFF v2] barcode={barcode} not found in Open Food Facts")
+        return None
+
+    product = payload["product"]
+    qty_val, qty_unit = _parse_quantity(product.get("quantity"))
+    return ExtractedLabel(
+        product_name=product.get("product_name_en") or product.get("product_name"),
+        net_qty_value=qty_val,
+        net_qty_unit=qty_unit,
+        manufacturer=product.get("brands"),
+        confidence=0.8,
+    )
+
+@app.post("/api/audit/barcode", response_model=AuditResponse)
+async def audit_barcode(payload: _BarcodeRequest) -> AuditResponse:
+    barcode = payload.barcode.strip()
+    if not barcode:
+        raise HTTPException(status_code=400, detail="Barcode is required")
+
+    products_path = ROOT_DIR / "data" / "products.json"
+    extracted: ExtractedLabel | None = None
+    extraction_mode = ""
+
+    if products_path.exists():
+        products_data = json.loads(products_path.read_text(encoding="utf-8"))
+        if barcode in products_data:
+            item = products_data[barcode]
+            extracted = ExtractedLabel(
+                product_name=item.get("product_name"),
+                mrp=item.get("mrp"),
+                net_qty_value=item.get("net_qty_value"),
+                net_qty_unit=item.get("net_qty_unit"),
+                printed_unit_price=item.get("printed_unit_price", item.get("unit_price")),
+                mfg_date=item.get("mfg_date"),
+                exp_date=item.get("exp_date"),
+                best_before_days=item.get("best_before_days"),
+                batch_no=item.get("batch_no", item.get("lot_no")),
+                fssai_no=item.get("fssai_no"),
+                manufacturer=item.get("manufacturer"),
+                customer_care=item.get("customer_care"),
+                confidence=item.get("confidence", 1.0),
+            )
+            extraction_mode = "barcode_dataset"
+
+    if extracted is None:
+        extracted = await asyncio.to_thread(_fetch_open_food_facts, barcode)
+        if extracted is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Barcode not found in dataset or Open Food Facts",
+            )
+        extraction_mode = "open_food_facts"
+
+    exempt = is_rule_26_exempt(extracted)
+    violations = enrich_violations(validate_label(extracted, rule_26_exempt=exempt), extracted)
+    score, risk = score_label(violations)
+    audit_id = uuid.uuid4().hex
+    response = AuditResponse(
+        compliance_score=score,
+        risk_level=risk,
+        extracted_fields=extracted,
+        violations=violations,
+        summary_en=_summary(score, risk.value, violations, "en"),
+        summary_te=_summary(score, risk.value, violations, "te"),
+        summary_hi=_summary(score, risk.value, violations, "hi"),
+        extraction_mode=extraction_mode,
+    )
+    audio_files = await generate_audio_files(
+        response.summary_te, response.summary_hi, audit_id, response.summary_en
+    )
+    response.audio_url = {
+        language: (f"/static/audio/{filename}" if filename else None)
+        for language, filename in audio_files.items()
+    }
     response.pdf_url = f"/static/reports/{generate_ingram_pdf(response, audit_id)}"
     return response

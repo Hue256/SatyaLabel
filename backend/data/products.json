@@ -1,0 +1,59 @@
+
+{
+  "8906017861270": {
+    "product_name": "Bisk Farm Tiffun",
+    "mrp": 5.0,
+    "net_qty_value": 17.0,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.29,
+    "mfg_date": "15/10/26",
+    "exp_date": "14/02/27",
+    "batch_no": "QPUO02B",
+    "fssai_no": "10012031000164",
+    "manufacturer": "Saj Food Products Pvt. Ltd.",
+    "customer_care": "www.biskfarm.com",
+    "confidence": 1.0
+  },
+  "8909081001345": {
+    "product_name": "Bingo! Mad Angles Red Alert!",
+    "mrp": 5.0,
+    "net_qty_value": 13.5,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.37,
+    "mfg_date": "15/10/26",
+    "exp_date": "12/04/27",
+    "batch_no": "OP11516A",
+    "fssai_no": "10012031000312",
+    "manufacturer": "ITC Limited",
+    "customer_care": "1800 425 444 444 / itccares@itc.in",
+    "confidence": 1.0
+  },
+  "8909081015182": {
+    "product_name": "Sunfeast Bounce Choco Creme",
+    "mrp": 5.0,
+    "net_qty_value": 25.0,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.2,
+    "mfg_date": "27/07/26",
+    "exp_date": "22/01/27",
+    "batch_no": "0231B14",
+    "fssai_no": "10012031000312",
+    "manufacturer": "ITC Limited",
+    "customer_care": "1800 425 444 444 / itccares@itc.in",
+    "confidence": 1.0
+  },
+  "8906115880815": {
+    "product_name": "Marino Magic Byte Vanilla Cake with Choco Cream",
+    "mrp": 5.0,
+    "net_qty_value": 17.0,
+    "net_qty_unit": "g",
+    "printed_unit_price": 0.29,
+    "mfg_date": "04/10/26",
+    "exp_date": "03/02/27",
+    "batch_no": "A043RN",
+    "fssai_no": "10015047000508",
+    "manufacturer": "Marino Food Products Pvt. Ltd.",
+    "customer_care": "+91 97097 01013 / customercare@marino.co.in",
+    "confidence": 1.0
+  }
+}
