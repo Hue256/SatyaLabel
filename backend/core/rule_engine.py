@@ -13,10 +13,14 @@ except ModuleNotFoundError:
 DATE_FORMATS = (
     "%d/%m/%Y", "%d/%m/%y",
     "%d-%m-%Y", "%d-%m-%y",
+    "%d%b%y", "%d%b%Y",
+    "%d %b %y", "%d %b %Y",
+    "%d-%b-%y", "%d-%b-%Y",
     "%m/%Y", "%m/%y",
     "%b %Y", "%B %Y", "%b %y", "%B %y",
     "%Y-%m-%d",
 )
+
 
 def _parse_date(value: Optional[str]) -> Optional[date]:
     if not value:

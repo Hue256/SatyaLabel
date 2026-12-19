@@ -38,3 +38,20 @@ export async function auditLabel(frontImage, backImage) {
   }
   return payload;
 }
+
+export async function sendChatMessage({ question, language, auditContext }) {
+  const response = await fetch(`${BACKEND_URL}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question,
+      language,
+      audit_context: auditContext,
+    }),
+  });
+  const payload = await response.json();
+  if (!response.ok) {
+    throw new Error(payload.detail || "The compliance assistant could not answer.");
+  }
+  return payload;
+}

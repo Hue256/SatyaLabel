@@ -4,6 +4,7 @@ import CameraCapture from "./components/Capture/CameraCapture";
 import Scorecard from "./components/Dashboard/Scorecard";
 import ExtractedFieldsTable from "./components/Dashboard/ExtractedFieldsTable";
 import ViolationCard from "./components/Dashboard/ViolationCard";
+import ChatWidget from "./components/ChatWidget";
 import { auditByBarcode, auditLabel } from "./api/client";
 
 const OFFICIAL_RULES = [
@@ -127,9 +128,19 @@ function downloadAuditCsv(audit) {
 }
 
 export default function App() {
+  const [audit, setAudit] = useState(null);
+
+  return (
+    <>
+      <AppScreen audit={audit} setAudit={setAudit} />
+      <ChatWidget auditContext={audit} />
+    </>
+  );
+}
+
+function AppScreen({ audit, setAudit }) {
   const [mode, setMode] = useState("audit");
   const [barcode, setBarcode] = useState("");
-  const [audit, setAudit] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [history, setHistory] = useState(readHistory);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -398,7 +409,7 @@ export default function App() {
           >
             <span className="block text-sm font-extrabold">Label Audit</span>
             <span className={`block text-[10px] font-bold ${mode === "audit" ? "text-slate-800" : "text-slate-500"}`}>
-              Mode 1 · Active · SIH26034 core
+              Mode 1 · Active
             </span>
           </button>
           <button
@@ -525,7 +536,7 @@ export default function App() {
               Mode 2 · GS1 Digital Link
             </p>
             <h2 className="mt-3 text-xl sm:text-2xl font-extrabold">
-              GS1 Digital Link / Sunrise 2027 verifier — coming in Day 2
+              GS1 Digital Link / Sunrise 2027 verifier
             </h2>
             <p className="mt-3 text-sm text-slate-400">
               It will verify GTIN, batch, expiry, and serial details against a factory registry.
