@@ -1,12 +1,15 @@
-﻿import React, { lazy, Suspense, useState } from "react";
+﻿import React, { lazy, Suspense, useEffect, useState } from "react";
 import BarcodeScanner from "./components/Capture/BarcodeScanner";
 import CameraCapture from "./components/Capture/CameraCapture";
+import AuditLogPanel from "./components/AuditLogPanel";
 import Scorecard from "./components/Dashboard/Scorecard";
 import ExtractedFieldsTable from "./components/Dashboard/ExtractedFieldsTable";
 import ViolationCard from "./components/Dashboard/ViolationCard";
 import ChatWidget from "./components/ChatWidget";
 import BatchAuditPanel from "./components/BatchAuditPanel";
-import { auditByBarcode, auditLabel } from "./api/client";
+import LoginModal from "./components/LoginModal";
+import { auditByBarcode, auditLabel, downloadDashboardExport, logCsvExport } from "./api/client";
+import { clearAuthToken, getAuthToken, getCurrentUser } from "./api/auth";
 
 const HeatMapDashboard = lazy(() => import("./components/HeatMapDashboard"));
 
@@ -133,6 +136,37 @@ function downloadAuditCsv(audit) {
 export default function App() {
   const [audit, setAudit] = useState(null);
   const [chatAuditContext, setChatAuditContext] = useState(null);
+  const [user, setUser] = useState(null);
+  const [apiNotice, setApiNotice] = useState("");
+
+  useEffect(() => {
+    const handleApiNotice = (event) => {
+      if (event.detail?.status === 401) {
+        clearAuthToken();
+        setUser(null);
+        setApiNotice("Your session expired. Please sign in again.");
+      } else if (event.detail?.status === 403) {
+        setApiNotice("That action is restricted for your current role.");
+      } else if (event.detail?.status === 429) {
+        setApiNotice("You’re making requests too quickly. Please wait a moment and try again.");
+      }
+    };
+    window.addEventListener("satyalabel:api-notice", handleApiNotice);
+    if (getAuthToken()) {
+      getCurrentUser()
+        .then(setUser)
+        .catch(() => {
+          clearAuthToken();
+          setUser(null);
+        });
+    }
+    return () => window.removeEventListener("satyalabel:api-notice", handleApiNotice);
+  }, []);
+
+  const handleAuthenticated = (nextUser) => {
+    setUser(nextUser);
+    setApiNotice("");
+  };
 
   return (
     <>
@@ -140,13 +174,27 @@ export default function App() {
         audit={audit}
         setAudit={setAudit}
         onAuditContextChange={setChatAuditContext}
+        user={user}
+        setUser={setUser}
+        apiNotice={apiNotice}
+        setApiNotice={setApiNotice}
+        onAuthenticated={handleAuthenticated}
       />
       <ChatWidget auditContext={chatAuditContext ?? audit} />
     </>
   );
 }
 
-function AppScreen({ audit, setAudit, onAuditContextChange }) {
+function AppScreen({
+  audit,
+  setAudit,
+  onAuditContextChange,
+  user,
+  setUser,
+  apiNotice,
+  setApiNotice,
+  onAuthenticated,
+}) {
   const [mode, setMode] = useState("audit");
   const [barcode, setBarcode] = useState("");
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -157,6 +205,42 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
   const [busyText, setBusyText] = useState("Checking product compliance");
   const [error, setError] = useState("");
   const [fallbackNotice, setFallbackNotice] = useState("");
+  const [dashboardExportError, setDashboardExportError] = useState("");
+  const canInspect = ["inspector", "admin"].includes(user?.role);
+
+  useEffect(() => {
+    if (!canInspect && (mode === "batch" || mode === "dashboard")) {
+      setMode("audit");
+    }
+  }, [canInspect, mode]);
+
+  const recordCsvAndDownload = async () => {
+    try {
+      if (!audit?.audit_id) throw new Error("This saved report cannot be exported. Run a new audit first.");
+      await logCsvExport(audit.audit_id);
+      downloadAuditCsv(audit);
+    } catch (exportError) {
+      setError(exportError.message || "Could not export this report.");
+    }
+  };
+  const loginControl = (
+    <LoginModal
+      user={user}
+      onAuthenticated={onAuthenticated}
+      onLogout={() => {
+        setUser(null);
+        setApiNotice("");
+      }}
+    />
+  );
+  const exportDashboard = async (format) => {
+    setDashboardExportError("");
+    try {
+      await downloadDashboardExport(format);
+    } catch (exportError) {
+      setDashboardExportError(exportError.message || "Could not download the dashboard export.");
+    }
+  };
 
   const completeAudit = (result, scannedBarcode = "") => {
     setAudit(result);
@@ -306,6 +390,8 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
             </div>
             <div className="flex items-center gap-2">
               <OfficialRuleIcons />
+              <AuditLogPanel user={user} />
+              {loginControl}
               <button
                 type="button"
                 onClick={() => {
@@ -321,6 +407,15 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               </button>
             </div>
           </div>
+
+          {apiNotice && (
+            <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+              <div className="flex items-center justify-between gap-3">
+                <span>{apiNotice}</span>
+                <button type="button" onClick={() => setApiNotice("")} aria-label="Dismiss message" className="text-amber-100">×</button>
+              </div>
+            </div>
+          )}
 
           {needsPhotoReview ? (
             <div className="rounded-2xl bg-amber-950/60 border border-amber-600/50 p-5 text-amber-100">
@@ -347,7 +442,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               <Scorecard audit={audit} />
               <button
                 type="button"
-                onClick={() => downloadAuditCsv(audit)}
+                onClick={recordCsvAndDownload}
                 className="w-full min-h-[44px] rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 text-sm font-extrabold text-emerald-300 hover:bg-emerald-500/20 transition"
               >
                 Download CSV Report
@@ -392,8 +487,21 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               SATYALABEL
             </span>
           </div>
-          <OfficialRuleIcons />
+          <div className="flex items-center gap-2">
+            <OfficialRuleIcons />
+            <AuditLogPanel user={user} />
+            {loginControl}
+          </div>
         </div>
+
+        {apiNotice && (
+          <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            <div className="flex items-center justify-between gap-3">
+              <span>{apiNotice}</span>
+              <button type="button" onClick={() => setApiNotice("")} aria-label="Dismiss message" className="text-amber-100">×</button>
+            </div>
+          </div>
+        )}
 
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
@@ -421,6 +529,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               Mode 1 · Active
             </span>
           </button>
+          {canInspect && (
           <button
             type="button"
             role="tab"
@@ -437,6 +546,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               Multi-item
             </span>
           </button>
+          )}
           <button
             type="button"
             role="tab"
@@ -453,6 +563,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               Mode 2 · Coming soon
             </span>
           </button>
+          {canInspect && (
           <button
             type="button"
             role="tab"
@@ -469,6 +580,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               Inspector view
             </span>
           </button>
+          )}
         </div>
 
         {mode === "audit" ? (
@@ -571,9 +683,9 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               </div>
             </details>
           </>
-        ) : mode === "batch" ? (
+        ) : mode === "batch" && canInspect ? (
           <BatchAuditPanel onAuditCompleted={onAuditContextChange} />
-        ) : mode === "dashboard" ? (
+        ) : mode === "dashboard" && canInspect ? (
           <Suspense
             fallback={
               <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm font-bold text-slate-300">
@@ -583,7 +695,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
           >
             <HeatMapDashboard />
           </Suspense>
-        ) : (
+        ) : mode === "verify" ? (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 text-center">
             <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
               Mode 2 · GS1 Digital Link
@@ -595,8 +707,9 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
               It will verify GTIN, batch, expiry, and serial details against a factory registry.
             </p>
           </section>
-        )}
+        ) : null}
 
+        {["inspector", "admin"].includes(user?.role) && (
         <section className="rounded-2xl bg-slate-900/70 border border-slate-800 overflow-hidden">
           <button
             type="button"
@@ -634,6 +747,25 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
                   Clear History
                 </button>
               </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => exportDashboard("csv")}
+                  className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-slate-800"
+                >
+                  Export audit CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => exportDashboard("pdf")}
+                  className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-slate-800"
+                >
+                  Export audit PDF
+                </button>
+              </div>
+              {dashboardExportError && (
+                <p role="alert" className="text-xs text-rose-300">{dashboardExportError}</p>
+              )}
               {topFlaggedRules.length ? (
                 <ul className="space-y-1.5">
                   {topFlaggedRules.map(([code, count]) => (
@@ -694,6 +826,7 @@ function AppScreen({ audit, setAudit, onAuditContextChange }) {
             </div>
           )}
         </section>
+        )}
 
         {fallbackNotice && (
           <div className="rounded-2xl bg-amber-950/60 border border-amber-700/60 p-4 text-amber-200">

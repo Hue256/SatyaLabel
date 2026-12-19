@@ -1,0 +1,139 @@
+import React, { useState } from "react";
+import { clearAuthToken, login } from "../api/auth";
+
+export default function LoginModal({ user, onAuthenticated, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const roleBadgeStyles = {
+    consumer: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+    inspector: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+    admin: "border-rose-500/30 bg-rose-500/10 text-rose-300",
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const session = await login(username.trim(), password);
+      setPassword("");
+      setOpen(false);
+      onAuthenticated({ username: session.username, role: session.role });
+    } catch (loginError) {
+      setError(loginError.message || "Sign-in failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLogout = () => {
+    clearAuthToken();
+    setPassword("");
+    setUsername("");
+    setOpen(false);
+    onLogout();
+  };
+
+  return (
+    <>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            setError("");
+            setOpen(true);
+          }}
+          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 text-xs font-bold text-slate-200 hover:border-emerald-500/60"
+        >
+          {user ? (
+            <>
+              <span>{user.username}</span>
+              <span className={`rounded-full border px-2 py-0.5 text-[9px] uppercase ${roleBadgeStyles[user.role] || roleBadgeStyles.consumer}`}>
+                {user.role}
+              </span>
+              <span className="text-slate-400">Switch role</span>
+            </>
+          ) : "Login"}
+        </button>
+        {user && (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="min-h-9 rounded-full border border-slate-700 px-3 text-xs font-bold text-slate-300 hover:border-rose-500/50 hover:text-rose-300"
+          >
+            Logout
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/80 p-4" role="presentation">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="login-title"
+            className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="login-title" className="text-lg font-extrabold text-slate-100">
+                  {user ? "Switch role" : "Sign in"}
+                </h2>
+                {user && (
+                  <p className="mt-1 text-xs text-slate-400">
+                    Signed in as {user.username} ({user.role})
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                aria-label="Close sign-in dialog"
+                onClick={() => setOpen(false)}
+                className="rounded-full px-2 py-1 text-slate-400 hover:bg-slate-800"
+              >
+                ×
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+              <label className="block text-xs font-bold text-slate-300">
+                Username
+                <input
+                  autoComplete="username"
+                  required
+                  minLength={3}
+                  maxLength={32}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-500"
+                />
+              </label>
+              <label className="block text-xs font-bold text-slate-300">
+                Password
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  minLength={8}
+                  maxLength={72}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-emerald-500"
+                />
+              </label>
+              {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              >
+                {busy ? "Signing in..." : "Sign in / switch role"}
+              </button>
+            </form>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

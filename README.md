@@ -27,6 +27,38 @@ pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload
 \\\
 
+### API authentication and demo users
+The API uses bearer JWTs and role-based access. On startup, the backend creates
+the SQLite `users` and `audit_logs` tables in `backend/data/satyalabel.db` if
+they are missing, then seeds any missing demo users. Existing user accounts
+and password hashes are not overwritten.
+
+| Username | Role | Demo password |
+|---|---|---|
+| `consumer` | Consumer | `consumer-demo-2026!` |
+| `inspector` | Inspector | `inspector-demo-2026!` |
+| `admin` | Admin | `admin-demo-2026!` |
+
+Set a unique `JWT_SECRET` of at least 32 UTF-8 bytes in the root or `backend/.env` before deployment.
+The development-only fallback is not suitable for production. Demo passwords
+can be overridden before the first start with `DEMO_CONSUMER_PASSWORD`,
+`DEMO_INSPECTOR_PASSWORD`, and `DEMO_ADMIN_PASSWORD`; already-seeded passwords
+are intentionally not changed on later starts. Replace or disable demo accounts
+before exposing a deployment to users.
+
+The login endpoint is `POST /api/auth/login` with JSON `username` and `password`;
+send the returned `access_token` as `Authorization: Bearer <token>`. Use
+`GET /api/auth/me` to check the active account. Consumer routes include single
+label/barcode audits, chat, and speech; the admin audit-log view is available
+at `GET /api/admin/audit-logs`. Inspector and admin roles may start a batch
+audit session with `POST /api/audit/session/start` and read
+`GET /api/dashboard/summary`. Inspector roles can download audit-log summaries
+from `GET /api/dashboard/export/csv` and `/api/dashboard/export/pdf`. Admins
+can filter the audit log with `role`, `action`, and `limit` query parameters
+(maximum 500 entries). These endpoints provide minimal R4 session/dashboard
+support; full R1 batch-session workflows and R3 dashboard analytics are not
+implemented in this repository yet.
+
 ### 2. Frontend (React + Vite + Tailwind CSS)
 \\\powershell
 cd frontend

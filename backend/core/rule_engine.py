@@ -57,16 +57,21 @@ def _item(code: str, severity: RiskLevel, title: str, explanation: str) -> Viola
     )
 
 
-def validate_label(label: ExtractedLabel, rule_26_exempt: bool = False) -> list[ViolationItem]:
+def validate_label(
+    label: ExtractedLabel,
+    rule_26_exempt: bool = False,
+    reference_date: Optional[date] = None,
+) -> list[ViolationItem]:
     violations: list[ViolationItem] = []
     expiry = resolve_effective_expiry(label)
-    if expiry and expiry < date.today():
+    today = reference_date or date.today()
+    if expiry and expiry < today:
         violations.append(
             _item(
                 "EXPIRED_PRODUCT",
                 RiskLevel.RED,
                 "Product is past expiry / best-before date",
-                f"Computed shelf-life end date ({expiry.strftime('%d/%m/%Y')}) is earlier than today ({date.today().strftime('%d/%m/%Y')}).",
+                f"Computed shelf-life end date ({expiry.strftime('%d/%m/%Y')}) is earlier than today ({today.strftime('%d/%m/%Y')}).",
             )
         )
 
