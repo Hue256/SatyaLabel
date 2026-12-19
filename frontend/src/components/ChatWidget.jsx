@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, Volume2, X } from "lucide-react";
-import { resolveAssetUrl, sendChatMessage } from "../api/client";
+import { backendFetch, resolveAssetUrl, sendChatMessage } from "../api/client";
 
 const LANGUAGES = [
   { code: "en", label: "EN" },
@@ -77,13 +77,16 @@ export default function ChatWidget({ auditContext = null }) {
     setChatError("");
     setSpeakingIndex(index);
     try {
-      const response = await fetch(resolveAssetUrl("/api/speak"), {
+      const response = await backendFetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, language }),
       });
       const result = await response.json();
       if (!response.ok) {
+        if (response.status === 403) throw new Error("This action requires a higher access role.");
+        if (response.status === 429) throw new Error("You’re making requests too quickly. Please wait and try again.");
+        if (response.status === 401) throw new Error("Please sign in to use speech playback.");
         throw new Error(result.detail || "Could not play this response.");
       }
       if (result.audio_url) {

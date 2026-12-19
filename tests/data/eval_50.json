@@ -1,0 +1,602 @@
+[
+  {
+    "id": "eval-001",
+    "product": "Bisk Farm Tiffun biscuits",
+    "ground_truth": {
+      "mrp": 5.0,
+      "net_qty_value": 17,
+      "net_qty_unit": "g",
+      "expiry_date": "14/02/27",
+      "fssai_number": "10012031000164"
+    },
+    "raw_ocr_text": "Bisk Farm Tiffun biscuits\nM.R.P. ₹5.00 (incl. all taxes)\nNet Wt: 17 g\nUse By: 14/02/27\nFSSAI Lic. No.: 10012031000164\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 001A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-002",
+    "product": "Bingo! Mad Angles Red Alert",
+    "ground_truth": {
+      "mrp": 5.0,
+      "net_qty_value": 13.5,
+      "net_qty_unit": "g",
+      "expiry_date": "12/04/27",
+      "fssai_number": "10012031000312"
+    },
+    "raw_ocr_text": "Bingo! Mad Angles Red Alert\nM.R.P. Rs. 5.00\nNet Quantity: 13.5 g\nEXP. 12/04/27\nFSSAI Lic No - 10012031000313\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 002A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-003",
+    "product": "Sunfeast Bounce Choco Creme",
+    "ground_truth": {
+      "mrp": 5.0,
+      "net_qty_value": 25,
+      "net_qty_unit": "g",
+      "expiry_date": "22/01/27",
+      "fssai_number": "10012031000312"
+    },
+    "raw_ocr_text": "Sunfeast Bounce Choco Creme\nMRP: ₹5\nNet Wt. 25g\nUse By: 22/01/27\nFSSAI License Number: 10012031000312\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 003A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-004",
+    "product": "Marino Magic Byte Vanilla Cake",
+    "ground_truth": {
+      "mrp": 5.0,
+      "net_qty_value": 17,
+      "net_qty_unit": "g",
+      "expiry_date": "03/02/27",
+      "fssai_number": "10015047000508"
+    },
+    "raw_ocr_text": "Marino Magic Byte Vanilla Cake\nM R P Rs 5.00\nNet Content: 17 g\nEXP. 03/02/27\nFSSAI No. 10015047000508\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 004A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-005",
+    "product": "Britannia Marie Gold biscuits",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 68.9,
+      "net_qty_unit": "g",
+      "expiry_date": "12/04/27",
+      "fssai_number": "10015043001129"
+    },
+    "raw_ocr_text": "Britannia Marie Gold biscuits\nMaximum Retail Price (MRP) ₹10.00\nNet Qty: 68.9 g\nUse By: 12/04/27\nFSSAI Lic. No.: 10015043001129\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 005A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-006",
+    "product": "Parle-G glucose biscuits",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 79.9,
+      "net_qty_unit": "g",
+      "expiry_date": "18/05/27",
+      "fssai_number": "10012011000245"
+    },
+    "raw_ocr_text": "Parle-G glucose biscuits\nM.R.P. ₹10.00 (incl. all taxes)\nNet Wt: 79.9 g\nEXP. 18/05/27\nFSSAI Lic No - 10012011000245\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 006A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-007",
+    "product": "Haldiram's Aloo Bhujia",
+    "ground_truth": {
+      "mrp": 20.0,
+      "net_qty_value": 200,
+      "net_qty_unit": "g",
+      "expiry_date": "30/06/27",
+      "fssai_number": "10012022000176"
+    },
+    "raw_ocr_text": "Haldiram's Aloo Bhujia\nM.R.P. Rs. 20.00\nNet Quantity: 200 g\nUse By: 30/06/27\nFSSAI License Number: 10012022000176\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 007A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-008",
+    "product": "Amul Taaza toned milk",
+    "ground_truth": {
+      "mrp": 28.0,
+      "net_qty_value": 500,
+      "net_qty_unit": "ml",
+      "expiry_date": "19/12/26",
+      "fssai_number": "10012021000034"
+    },
+    "raw_ocr_text": "Amul Taaza toned milk\nMRP: ₹28\nNet Wt. 500ml\nEXP. 19/12/26\nFSSAI No. 10012021000034\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 008A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-009",
+    "product": "Mother Dairy full cream milk",
+    "ground_truth": {
+      "mrp": 35.0,
+      "net_qty_value": 500,
+      "net_qty_unit": "ml",
+      "expiry_date": "19/12/26",
+      "fssai_number": "10012011000067"
+    },
+    "raw_ocr_text": "Mother Dairy full cream milk\nM R P Rs 35.00\nNet Content: 500 ml\nUse By: 19/12/26\nFSSAI Lic. No.: 10012011000067\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 009A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-010",
+    "product": "Tata Salt iodized salt",
+    "ground_truth": {
+      "mrp": 28.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "kg",
+      "expiry_date": "31JUL27",
+      "fssai_number": "10012011000892"
+    },
+    "raw_ocr_text": "Tata Salt iodized salt\nMaximum Retail Price (MRP) ₹28.00\nNet Qty: 1 kg\nEXP. 30JUL27\nFSSAI Lic No - 10012011000892\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 010A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-011",
+    "product": "Aashirvaad whole wheat atta",
+    "ground_truth": {
+      "mrp": 62.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "kg",
+      "expiry_date": "08/04/27",
+      "fssai_number": "10012011000148"
+    },
+    "raw_ocr_text": "Aashirvaad whole wheat atta\nM.R.P. ₹62.00 (incl. all taxes)\nNet Wt: 1 kg\nUse By: 08/04/27\nFSSAI License Number: 10012011000148\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 011A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-012",
+    "product": "Fortune Sunlite refined oil",
+    "ground_truth": {
+      "mrp": 145.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "L",
+      "expiry_date": "15/08/27",
+      "fssai_number": "10012011000521"
+    },
+    "raw_ocr_text": "Fortune Sunlite refined oil\nM.R.P. Rs. 145.00\nNet Quantity: 1 L\nEXP. 15/08/27\nFSSAI No. 10012011000521\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 012A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-013",
+    "product": "Dabur Real mixed fruit juice",
+    "ground_truth": {
+      "mrp": 110.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "L",
+      "expiry_date": "20/09/27",
+      "fssai_number": "10012011000413"
+    },
+    "raw_ocr_text": "Dabur Real mixed fruit juice\nMRP: ₹110\nNet Wt. 1L\nUse By: 20/09/27\nFSSAI Lic. No.: 10012011000413\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 013A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-014",
+    "product": "Parle Hide & Seek chocolate biscuits",
+    "ground_truth": {
+      "mrp": 30.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "11/07/27",
+      "fssai_number": "10012011000245"
+    },
+    "raw_ocr_text": "Parle Hide & Seek chocolate biscuits\nM R P Rs 30.00\nNet Content: 108 g\nEXP. 11/07/27\nFSSAI Lic No - 10012011000245\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 014A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-015",
+    "product": "Nestle Munch chocolate",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 18,
+      "net_qty_unit": "g",
+      "expiry_date": "26/10/27",
+      "fssai_number": "10012011000363"
+    },
+    "raw_ocr_text": "Nestle Munch chocolate\nMaximum Retail Price (MRP) ₹10.00\nNet Qty: 18 g\nUse By: 26/10/27\nFSSAI License Number: 10012011000363\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 015A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-016",
+    "product": "Cadbury Dairy Milk chocolate",
+    "ground_truth": {
+      "mrp": 20.0,
+      "net_qty_value": 24,
+      "net_qty_unit": "g",
+      "expiry_date": "04/11/27",
+      "fssai_number": "10012011000914"
+    },
+    "raw_ocr_text": "Cadbury Dairy Milk chocolate\nM.R.P. ₹20.00 (incl. all taxes)\nNet Wt: 24 g\nEXP. 04/11/27\nFSSAI No. 10012011000914\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 016A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-017",
+    "product": "Kissan mixed fruit jam",
+    "ground_truth": {
+      "mrp": 135.0,
+      "net_qty_value": 500,
+      "net_qty_unit": "g",
+      "expiry_date": "01/12/27",
+      "fssai_number": "10012011000492"
+    },
+    "raw_ocr_text": "Kissan mixed fruit jam\nM.R.P. Rs. 135.00\nNet Quantity: 500 g\nUse By: 01/12/27\nFSSAI Lic. No.: 10012011000493\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 017A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-018",
+    "product": "Maggi 2-Minute noodles",
+    "ground_truth": {
+      "mrp": 14.0,
+      "net_qty_value": 70,
+      "net_qty_unit": "g",
+      "expiry_date": "17/03/27",
+      "fssai_number": "10012011000363"
+    },
+    "raw_ocr_text": "Maggi 2-Minute noodles\nMRP: ₹14\nNet Wt. 70g\nEXP. 17/03/27\nFSSAI Lic No - 10012011000363\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 018A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-019",
+    "product": "Sunfeast Yippee noodles",
+    "ground_truth": {
+      "mrp": 15.0,
+      "net_qty_value": 70,
+      "net_qty_unit": "g",
+      "expiry_date": "27/05/27",
+      "fssai_number": "10012031000312"
+    },
+    "raw_ocr_text": "Sunfeast Yippee noodles\nM R P Rs 15.00\nNet Content: 70 g\nUse By: 27/05/27\nFSSAI License Number: 10012031000312\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 019A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-020",
+    "product": "Paper Boat Aamras drink",
+    "ground_truth": {
+      "mrp": 30.0,
+      "net_qty_value": 250,
+      "net_qty_unit": "ml",
+      "expiry_date": "08/04/27",
+      "fssai_number": "10012011000413"
+    },
+    "raw_ocr_text": "Paper Boat Aamras drink\nMaximum Retail Price (MRP) ₹30.00\nNet Qty: 250 ml\nEXP. 08/04/27\nFSSAI No. 10012011000413\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 020A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-021",
+    "product": "Bisleri packaged drinking water",
+    "ground_truth": {
+      "mrp": 20.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "L",
+      "expiry_date": "31JUL27",
+      "fssai_number": "10012011000741"
+    },
+    "raw_ocr_text": "Bisleri packaged drinking water\nM.R.P. ₹20.00 (incl. all taxes)\nNet Wt: 1 L\nUse By: 31JUL27\nFSSAI Lic. No.: 10012011000741\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 021A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-022",
+    "product": "MTR sambar powder",
+    "ground_truth": {
+      "mrp": 75.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "06/06/28",
+      "fssai_number": "10012011000688"
+    },
+    "raw_ocr_text": "MTR sambar powder\nM.R.P. Rs. 75.00\nNet Quantity: 100 g\nEXP. 06/06/28\nFSSAI Lic No - 10012011000688\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 022A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-023",
+    "product": "Patanjali cow ghee",
+    "ground_truth": {
+      "mrp": 55.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "09/09/28",
+      "fssai_number": "10012011000103"
+    },
+    "raw_ocr_text": "Patanjali cow ghee\nMRP: ₹55\nNet Wt. 100g\nUse By: 09/09/28\nFSSAI License Number: 10012011000103\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 023A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-024",
+    "product": "Haldiram's aloo bhujia",
+    "ground_truth": {
+      "mrp": 58.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "01/10/28",
+      "fssai_number": "10012011000555"
+    },
+    "raw_ocr_text": "Haldiram's aloo bhujia\nM R P Rs 58.00\nNet Content: 100 g\nEXP. 01/10/28\nFSSAI No. 10012011000555\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 024A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-025",
+    "product": "Aashirvaad select sharbati atta",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 75,
+      "net_qty_unit": "g",
+      "expiry_date": "01/12/28",
+      "fssai_number": "10012011000688"
+    },
+    "raw_ocr_text": "Aashirvaad select sharbati atta\nMaximum Retail Price (MRP) ₹10.00\nNet Qty: 75 g\nUse By: 01/12/28\nFSSAI Lic. No.: 10012011000688\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 025A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-026",
+    "product": "Tata Sampann poha",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 105,
+      "net_qty_unit": "g",
+      "expiry_date": "31/12/28",
+      "fssai_number": "10012011000555"
+    },
+    "raw_ocr_text": "Tata Sampann poha\nM.R.P. ₹10.00 (incl. all taxes)\nNet Wt: 105 g\nEXP. 31/12/28\nFSSAI Lic No - 10012011000555\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 026A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-027",
+    "product": "Nandini pure ghee",
+    "ground_truth": {
+      "mrp": 35.0,
+      "net_qty_value": 125,
+      "net_qty_unit": "g",
+      "expiry_date": "12/11/28",
+      "fssai_number": "10012011000402"
+    },
+    "raw_ocr_text": "Nandini pure ghee\nM.R.P. Rs. 35.00\nNet Quantity: 120 g\nUse By: 12/11/28\nFSSAI License Number: 10012011000402\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 027A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-028",
+    "product": "Amul processed cheese",
+    "ground_truth": {
+      "mrp": 60.0,
+      "net_qty_value": 150,
+      "net_qty_unit": "g",
+      "expiry_date": "21/07/28",
+      "fssai_number": "10012011000832"
+    },
+    "raw_ocr_text": "Amul processed cheese\nMRP: ₹60\nNet Wt. 150g\nEXP. 21/07/28\nFSSAI No. 10012011000832\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 028A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-029",
+    "product": "Red Label natural care tea",
+    "ground_truth": {
+      "mrp": 145.0,
+      "net_qty_value": 250,
+      "net_qty_unit": "g",
+      "expiry_date": "10/05/27",
+      "fssai_number": "10012011000281"
+    },
+    "raw_ocr_text": "Red Label natural care tea\nM R P Rs 145.00\nNet Content: 250 g\nUse By: 10/05/27\nFSSAI Lic. No.: 10012011000281\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 029A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-030",
+    "product": "Nescafe Classic instant coffee",
+    "ground_truth": {
+      "mrp": 175.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "24/03/28",
+      "fssai_number": "10012011000363"
+    },
+    "raw_ocr_text": "Nescafe Classic instant coffee\nMaximum Retail Price (MRP) ₹175.00\nNet Qty: 100 g\nEXP. 24/03/28\nFSSAI Lic No - 10012011000363\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 030A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-031",
+    "product": "MTR ready-to-eat paneer butter masala",
+    "ground_truth": {
+      "mrp": 120.0,
+      "net_qty_value": 300,
+      "net_qty_unit": "g",
+      "expiry_date": "14/08/27",
+      "fssai_number": "10012011000182"
+    },
+    "raw_ocr_text": "MTR ready-to-eat paneer butter masala\nM.R.P. ₹120.00 (incl. all taxes)\nNet Wt: 300 g\nUse By: 14/08/27\nFSSAI License Number: 10012011000182\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 031A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-032",
+    "product": "Tropicana 100% orange juice",
+    "ground_truth": {
+      "mrp": 20.0,
+      "net_qty_value": 200,
+      "net_qty_unit": "ml",
+      "expiry_date": "15/01/27",
+      "fssai_number": "10012011000413"
+    },
+    "raw_ocr_text": "Tropicana 100% orange juice\nM.R.P. Rs. 20.00\nNet Quantity: 200 ml\nEXP. 15/01/27\nFSSAI No. 10012011000413\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 032A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-033",
+    "product": "Amul butter",
+    "ground_truth": {
+      "mrp": 58.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "31/03/27",
+      "fssai_number": "10012021000034"
+    },
+    "raw_ocr_text": "Amul butter\nMRP: ₹58\nNet Wt. 100g\nUse By: 31/03/27\nFSSAI Lic. No.: 10012021000035\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 033A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-034",
+    "product": "Mother Dairy paneer",
+    "ground_truth": {
+      "mrp": 95.0,
+      "net_qty_value": 200,
+      "net_qty_unit": "g",
+      "expiry_date": "24/12/26",
+      "fssai_number": "10012011000067"
+    },
+    "raw_ocr_text": "Mother Dairy paneer\nM R P Rs 95.00\nNet Content: 200 g\nEXP. 24/12/26\nFSSAI Lic No - 10012011000067\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 034A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-035",
+    "product": "Aashirvaad multigrain atta",
+    "ground_truth": {
+      "mrp": 75.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "kg",
+      "expiry_date": "19/10/27",
+      "fssai_number": "10012011000148"
+    },
+    "raw_ocr_text": "Aashirvaad multigrain atta\nMaximum Retail Price (MRP) ₹75.00\nNet Qty: 1 kg\nUse By: 19/10/27\nFSSAI License Number: 10012011000148\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 035A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-036",
+    "product": "Fortune basmati rice",
+    "ground_truth": {
+      "mrp": 180.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "kg",
+      "expiry_date": "29/02/28",
+      "fssai_number": "10012011000521"
+    },
+    "raw_ocr_text": "Fortune basmati rice\nM.R.P. ₹180.00 (incl. all taxes)\nNet Wt: 1 kg\nEXP. 28/02/28\nFSSAI No. 10012011000521\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 036A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-037",
+    "product": "India Gate classic basmati rice",
+    "ground_truth": {
+      "mrp": 210.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "kg",
+      "expiry_date": "31/01/28",
+      "fssai_number": "10012011000892"
+    },
+    "raw_ocr_text": "India Gate classic basmati rice\nM.R.P. Rs. 210.00\nNet Quantity: 1 kg\nUse By: 31/01/28\nFSSAI Lic. No.: 10012011000892\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 037A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-038",
+    "product": "Haldiram's moong dal",
+    "ground_truth": {
+      "mrp": 45.0,
+      "net_qty_value": 150,
+      "net_qty_unit": "g",
+      "expiry_date": "30/07/27",
+      "fssai_number": "10012022000176"
+    },
+    "raw_ocr_text": "Haldiram's moong dal\nMRP: ₹45\nNet Wt. 150g\nEXP. 29/07/27\nFSSAI Lic No - 10012022000176\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 038A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-039",
+    "product": "Britannia Good Day cashew cookies",
+    "ground_truth": {
+      "mrp": 30.0,
+      "net_qty_value": 100,
+      "net_qty_unit": "g",
+      "expiry_date": "05/09/27",
+      "fssai_number": "10015043001129"
+    },
+    "raw_ocr_text": "Britannia Good Day cashew cookies\nM R P Rs 30.00\nNet Content: 100 g\nUse By: 05/09/27\nFSSAI License Number: 10015043001129\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 039A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-040",
+    "product": "Parle KrackJack biscuits",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 66,
+      "net_qty_unit": "g",
+      "expiry_date": "12/03/27",
+      "fssai_number": "10012011000245"
+    },
+    "raw_ocr_text": "Parle KrackJack biscuits\nMaximum Retail Price (MRP) ₹10.00\nNet Qty: 66 g\nEXP. 12/03/27\nFSSAI No. 10012011000245\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 040A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-041",
+    "product": "Cadbury 5 Star chocolate",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 21.5,
+      "net_qty_unit": "g",
+      "expiry_date": "23/08/27",
+      "fssai_number": "10012011000914"
+    },
+    "raw_ocr_text": "Cadbury 5 Star chocolate\nM.R.P. ₹10.00 (incl. all taxes)\nNet Wt: 21.5 g\nUse By: 23/08/27\nFSSAI Lic. No.: 10012011000914\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 041A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-042",
+    "product": "Kissan tomato ketchup",
+    "ground_truth": {
+      "mrp": 125.0,
+      "net_qty_value": 500,
+      "net_qty_unit": "g",
+      "expiry_date": "07/02/28",
+      "fssai_number": "10012011000492"
+    },
+    "raw_ocr_text": "Kissan tomato ketchup\nM.R.P. Rs. 125.00\nNet Quantity: 500 g\nEXP. 07/02/28\nFSSAI Lic No - 10012011000492\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 042A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-043",
+    "product": "Maggi masala noodles",
+    "ground_truth": {
+      "mrp": 6.0,
+      "net_qty_value": 70,
+      "net_qty_unit": "g",
+      "expiry_date": "03/12/27",
+      "fssai_number": "10012011000363"
+    },
+    "raw_ocr_text": "Maggi masala noodles\nMRP: ₹8\nNet Wt. 70g\nUse By: 03/12/27\nFSSAI License Number: 10012011000363\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 043A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-044",
+    "product": "Sunfeast Dark Fantasy Choco Fills",
+    "ground_truth": {
+      "mrp": 30.0,
+      "net_qty_value": 75,
+      "net_qty_unit": "g",
+      "expiry_date": "18/06/27",
+      "fssai_number": "10012031000312"
+    },
+    "raw_ocr_text": "Sunfeast Dark Fantasy Choco Fills\nM R P Rs 30.00\nNet Content: 75 g\nEXP. 18/06/27\nFSSAI No. 10012031000312\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 044A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-045",
+    "product": "Dabur Real mango juice",
+    "ground_truth": {
+      "mrp": 110.0,
+      "net_qty_value": 1,
+      "net_qty_unit": "L",
+      "expiry_date": "26/11/27",
+      "fssai_number": "10012011000413"
+    },
+    "raw_ocr_text": "Dabur Real mango juice\nMaximum Retail Price (MRP) ₹110.00\nNet Qty: 1 L\nUse By: 26/11/27\nFSSAI Lic. No.: 10012011000413\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 045A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-046",
+    "product": "Bisleri packaged drinking water",
+    "ground_truth": {
+      "mrp": 10.0,
+      "net_qty_value": 500,
+      "net_qty_unit": "ml",
+      "expiry_date": "31JUL27",
+      "fssai_number": "10012011000741"
+    },
+    "raw_ocr_text": "Bisleri packaged drinking water\nM.R.P. ₹10.00 (incl. all taxes)\nNet Wt: 500 ml\nEXP. 31JUL27\nFSSAI Lic No - 10012011000741\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 046A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-047",
+    "product": "Paper Boat aam panna drink",
+    "ground_truth": {
+      "mrp": 160.0,
+      "net_qty_value": 150,
+      "net_qty_unit": "ml",
+      "expiry_date": "13/05/28",
+      "fssai_number": "10012011000688"
+    },
+    "raw_ocr_text": "Paper Boat aam panna drink\nM.R.P. Rs. 160.00\nNet Quantity: 150 ml\nUse By: 13/05/28\nFSSAI License Number: 10012011000688\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 047A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-048",
+    "product": "MTR idli mix",
+    "ground_truth": {
+      "mrp": 99.0,
+      "net_qty_value": 150,
+      "net_qty_unit": "g",
+      "expiry_date": "02/02/28",
+      "fssai_number": "10012011000832"
+    },
+    "raw_ocr_text": "MTR idli mix\nMRP: ₹99\nNet Wt. 150g\nEXP. 02/02/28\nFSSAI No. 10012011000832\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 048A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-049",
+    "product": "Tata Sampann moong dal",
+    "ground_truth": {
+      "mrp": 118.0,
+      "net_qty_value": 500,
+      "net_qty_unit": "g",
+      "expiry_date": "28/12/27",
+      "fssai_number": "10012011000892"
+    },
+    "raw_ocr_text": "Tata Sampann moong dal\nM R P Rs 118.00\nNet Content: 500 g\nUse By: 28/12/27\nFSSAI Lic. No.: 10012011000893\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 049A | Packed in India | FSSAI verified"
+  },
+  {
+    "id": "eval-050",
+    "product": "Aashirvaad gulab jamun mix",
+    "ground_truth": {
+      "mrp": 110.0,
+      "net_qty_value": 200,
+      "net_qty_unit": "g",
+      "expiry_date": "31JUL27",
+      "fssai_number": "10012011000148"
+    },
+    "raw_ocr_text": "Aashirvaad gulab jamun mix\nMaximum Retail Price (MRP) ₹110.00\nNet Qty: 200 g\nEXP. 31JUL27\nFSSAI Lic No - 10012011000148\nConsumer Care: 1800-425-4444 / customercare@example.in\nBatch No. 050A | Packed in India | FSSAI verified"
+  }
+]
