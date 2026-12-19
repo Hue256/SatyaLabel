@@ -6,8 +6,7 @@ import {
   TileLayer,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+import { backendFetch } from "../api/client";
 const RULE_TYPES = ["Legal Metrology", "FSSAI", "Product Safety"];
 
 const RATE_COLORS = {
@@ -22,8 +21,8 @@ function markerColor(rate) {
   return RATE_COLORS.red;
 }
 
-async function readJson(url) {
-  const response = await fetch(url);
+async function readJson(path) {
+  const response = await backendFetch(path);
   const payload = await response.json();
   if (!response.ok) {
     throw new Error(payload.detail || "The dashboard data could not be loaded.");
@@ -83,7 +82,7 @@ export default function HeatMapDashboard() {
 
   useEffect(() => {
     let active = true;
-    readJson(`${BACKEND_URL}/api/dashboard/stores`)
+    readJson("/api/dashboard/stores")
       .then((data) => {
         if (active) setStores(data);
       })
@@ -104,7 +103,7 @@ export default function HeatMapDashboard() {
     setLoading(true);
     setError("");
 
-    readJson(`${BACKEND_URL}/api/dashboard/summary?${query.toString()}`)
+    readJson(`/api/dashboard/summary?${query.toString()}`)
       .then((data) => {
         if (!active) return;
         setSummary(data);
@@ -135,7 +134,7 @@ export default function HeatMapDashboard() {
     try {
       const query = new URLSearchParams();
       if (district) query.set("district", district);
-      const response = await fetch(`${BACKEND_URL}/api/dashboard/export?${query.toString()}`);
+      const response = await backendFetch(`/api/dashboard/export?${query.toString()}`);
       if (!response.ok) {
         const payload = await response.json();
         throw new Error(payload.detail || "The district CSV could not be downloaded.");

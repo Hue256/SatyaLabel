@@ -1,0 +1,12 @@
+[
+  {"id":"exempt-01","product":"Mini cardamom pouch","net_qty_value":1,"net_qty_unit":"g","fssai_no":"10012031000164"},
+  {"id":"exempt-02","product":"Single-serve spice sachet","net_qty_value":0.008,"net_qty_unit":"kg","fssai_no":"10012022000176"},
+  {"id":"exempt-03","product":"Instant coffee sample","net_qty_value":3,"net_qty_unit":"g","fssai_no":"10012011000363"},
+  {"id":"exempt-04","product":"Tiny chutney powder sachet","net_qty_value":4,"net_qty_unit":"g","fssai_no":"10012011000182"},
+  {"id":"exempt-05","product":"Lemon juice concentrate sachet","net_qty_value":5,"net_qty_unit":"ml","fssai_no":"10012011000413"},
+  {"id":"exempt-06","product":"Single-serve tamarind extract","net_qty_value":0.005,"net_qty_unit":"L","fssai_no":"10012011000182"},
+  {"id":"exempt-07","product":"Mini rose-water food essence vial","net_qty_value":7,"net_qty_unit":"ml","fssai_no":"10012011000413"},
+  {"id":"exempt-08","product":"Small cooking-oil sample sachet","net_qty_value":8,"net_qty_unit":"ml","fssai_no":"10012011000521"},
+  {"id":"exempt-09","product":"Small herbal powder sachet","net_qty_value":9,"net_qty_unit":"g","fssai_no":"10012011000103"},
+  {"id":"exempt-10","product":"Half-gram seasoning sachet","net_qty_value":0.5,"net_qty_unit":"g","fssai_no":"10012011000363"}
+]

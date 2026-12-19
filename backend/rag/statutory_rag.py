@@ -115,9 +115,15 @@ def is_rule_26_exempt(label: ExtractedLabel) -> bool:
     if label.net_qty_value is None or not label.net_qty_unit:
         return False
     unit = label.net_qty_unit.strip().lower()
-    return (unit in {"g", "gram", "grams"} and label.net_qty_value < 10) or (
-        unit in {"ml", "millilitre", "milliliter", "millilitres", "milliliters"} and label.net_qty_value < 10
-    )
+    if unit in {"g", "gm", "gms", "gram", "grams"}:
+        return label.net_qty_value < 10
+    if unit in {"kg", "kgs", "kilogram", "kilograms"}:
+        return label.net_qty_value * 1000 < 10
+    if unit in {"ml", "millilitre", "milliliter", "millilitres", "milliliters"}:
+        return label.net_qty_value < 10
+    if unit in {"l", "lt", "ltr", "litre", "liter", "litres", "liters"}:
+        return label.net_qty_value * 1000 < 10
+    return False
 
 
 def enrich_violations(violations: list[ViolationItem], label: ExtractedLabel) -> list[ViolationItem]:

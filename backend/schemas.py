@@ -38,6 +38,7 @@ class ViolationItem(BaseModel):
 
 
 class AuditResponse(BaseModel):
+    audit_id: Optional[str] = None
     compliance_score: int = Field(ge=0, le=100)
     risk_level: RiskLevel
     extracted_fields: ExtractedLabel

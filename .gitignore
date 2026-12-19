@@ -87,3 +87,5 @@ backend/static/audio/*.mp3
 backend/static/reports/*.pdf
 
 .env
+
+backend/data/satyalabel.db

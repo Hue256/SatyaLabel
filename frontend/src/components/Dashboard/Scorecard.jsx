@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import AudioPlayer from "../AudioPlayer";
-import { resolveAssetUrl } from "../../api/client";
+import { backendFetch, resolveAssetUrl } from "../../api/client";
 
 const languages = { en: "English", te: "\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41", hi: "\u0939\u093F\u0928\u094D\u0926\u0940" };
 const speechLangMap = { en: "en-IN", te: "te-IN", hi: "hi-IN" };
@@ -122,6 +122,7 @@ export default function Scorecard({ audit }) {
   const [speaking, setSpeaking] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
   const activeAudioRef = useRef(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const badgeStyle =
     audit.risk_level === "GREEN"
@@ -151,6 +152,31 @@ export default function Scorecard({ audit }) {
     stopAllVoice();
     setVoiceNote("");
     setLanguage(key);
+  };
+
+  const downloadPdf = async () => {
+    if (!audit.pdf_url) return;
+    setPdfBusy(true);
+    setVoiceNote("");
+    try {
+      const response = await backendFetch(audit.pdf_url);
+      if (!response.ok) {
+        if (response.status === 403) throw new Error("This action requires a higher access role.");
+        if (response.status === 429) throw new Error("You’re making requests too quickly. Please wait and try again.");
+        if (response.status === 401) throw new Error("Please sign in to download this report.");
+        throw new Error("Could not download the PDF report.");
+      }
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `${audit.audit_id || "audit"}-ingram-grievance.pdf`;
+      link.click();
+      URL.revokeObjectURL(blobUrl);
+    } catch (downloadError) {
+      setVoiceNote(downloadError.message || "Could not download the PDF report.");
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   const playAudioUrl = (url, fallbackText) => {
@@ -183,11 +209,25 @@ export default function Scorecard({ audit }) {
     }
     try {
       setSpeaking(true);
-      const res = await fetch(resolveAssetUrl("/api/speak"), {
+      const res = await backendFetch("/api/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, language }),
       });
+      if (!res.ok) {
+        if (res.status === 403 || res.status === 429 || res.status === 401) {
+          setVoiceNote(
+            res.status === 403
+              ? "This action requires a higher access role."
+              : res.status === 429
+                ? "You’re making requests too quickly. Please wait and try again."
+                : "Please sign in to use speech playback."
+          );
+          setSpeaking(false);
+          return;
+        }
+        throw new Error("Speech service is temporarily unavailable.");
+      }
       const data = await res.json();
       if (data?.audio_url) {
         playAudioUrl(data.audio_url, text);
@@ -299,15 +339,15 @@ export default function Scorecard({ audit }) {
       <AudioPlayer language={language} url={audit.audio_url?.[language]} />
 
       {audit.pdf_url && (
-        <a
-          href={resolveAssetUrl(audit.pdf_url)}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={downloadPdf}
+          disabled={pdfBusy}
           className="w-full min-h-[48px] rounded-xl bg-white hover:bg-slate-200 text-slate-950 px-4 flex items-center justify-center gap-2 text-xs font-black transition"
         >
-          <span>Download INGRAM complaint PDF</span>
+          <span>{pdfBusy ? "Preparing PDF..." : "Download INGRAM complaint PDF"}</span>
           <span className="text-base">&darr;</span>
-        </a>
+        </button>
       )}
     </div>
   );

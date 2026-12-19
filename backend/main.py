@@ -17,18 +17,36 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from google import genai
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator, model_validator
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR.parent / ".env")
 load_dotenv(ROOT_DIR / ".env")
 
 try:
+    from backend.auth import (
+        AuthenticatedUser,
+        LoginRequest,
+        ROLE_ORDER,
+        authenticate_user,
+        create_access_token,
+        get_current_user,
+        initialize_auth_database,
+        read_audit_logs,
+        require_role,
+        user_from_token,
+        write_audit_log,
+    )
     from backend.core.rule_engine import score_label, validate_label
     from backend.db import get_connection, init_db
     from backend.rag.statutory_rag import enrich_violations, is_rule_26_exempt
@@ -38,6 +56,19 @@ try:
     from backend.vision.preprocessor import preprocess_for_vision
     from backend.voice.tts_engine import generate_audio_files
 except ModuleNotFoundError:
+    from auth import (
+        AuthenticatedUser,
+        LoginRequest,
+        ROLE_ORDER,
+        authenticate_user,
+        create_access_token,
+        get_current_user,
+        initialize_auth_database,
+        read_audit_logs,
+        require_role,
+        user_from_token,
+        write_audit_log,
+    )
     from core.rule_engine import score_label, validate_label
     from db import get_connection, init_db
     from rag.statutory_rag import enrich_violations, is_rule_26_exempt
@@ -49,18 +80,32 @@ except ModuleNotFoundError:
 
 STATIC_DIR = ROOT_DIR / "static"
 PRODUCTS_DB_PATH = ROOT_DIR / "data" / "products.json"
+DATA_DIR = ROOT_DIR / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 (STATIC_DIR / "audio").mkdir(parents=True, exist_ok=True)
 (STATIC_DIR / "reports").mkdir(parents=True, exist_ok=True)
 (STATIC_DIR / "audit_photos").mkdir(parents=True, exist_ok=True)
 
-
 @asynccontextmanager
 async def app_lifespan(_: FastAPI):
     init_db()
+    initialize_auth_database()
     yield
 
 
 app = FastAPI(title="SatyaLabel Compliance Auditor", lifespan=app_lifespan)
+limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
+app.state.limiter = limiter
+
+
+async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many requests. Please wait and try again."},
+    )
+
+
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 origins = [origin.strip() for origin in os.environ.get("CORS_ORIGINS", "*").split(",") if origin.strip()]
 app.add_middleware(
@@ -112,6 +157,55 @@ def _dashboard_date_filters(
         clauses.append("date(ai.created_at) <= ?")
         parameters.append(end_date.isoformat())
     return (" AND " + " AND ".join(clauses) if clauses else ""), parameters
+def _validate_uploaded_image(upload: UploadFile, content: bytes, field_name: str) -> None:
+    allowed_signatures = {
+        "image/jpeg": (b"\xff\xd8\xff",),
+        "image/png": (b"\x89PNG\r\n\x1a\n",),
+        "image/webp": (b"RIFF",),
+    }
+    signatures = allowed_signatures.get(upload.content_type or "")
+    if not signatures or not any(content.startswith(signature) for signature in signatures):
+        raise HTTPException(
+            status_code=400,
+            detail=f"{field_name} must be a valid JPEG, PNG, or WebP image.",
+        )
+    if upload.content_type == "image/webp" and content[8:12] != b"WEBP":
+        raise HTTPException(status_code=400, detail=f"{field_name} must be a valid WebP image.")
+
+
+@app.middleware("http")
+async def enforce_reserved_role_paths(request: Request, call_next):
+    path = request.url.path
+    required_role = None
+    if path == "/api/audit/session" or path.startswith("/api/audit/session/"):
+        required_role = "inspector"
+    elif path == "/api/admin" or path.startswith("/api/admin/"):
+        required_role = "admin"
+    elif path == "/api/dashboard" or path.startswith("/api/dashboard/"):
+        required_role = "inspector"
+    elif (
+        path == "/api/audit"
+        or path.startswith("/api/audit/")
+        or path in {"/api/chat", "/api/speak", "/api/auth/me"}
+    ):
+        required_role = "consumer"
+
+    if required_role:
+        authorization = request.headers.get("Authorization", "")
+        scheme, _, token = authorization.partition(" ")
+        user = user_from_token(token) if scheme.lower() == "bearer" and token else None
+        if user is None:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Authentication is required."},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        if ROLE_ORDER.get(user.role, -1) < ROLE_ORDER[required_role]:
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Your account role cannot access this endpoint."},
+            )
+    return await call_next(request)
 
 
 @app.get("/health")
@@ -121,7 +215,9 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/api/dashboard/stores")
-async def dashboard_stores() -> list[dict]:
+async def dashboard_stores(
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> list[dict]:
     with get_connection() as connection:
         rows = connection.execute(
             """
@@ -191,6 +287,7 @@ async def dashboard_summary(
     rule_type: str | None = None,
     start_date: date | None = None,
     end_date: date | None = None,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
 ) -> dict:
     date_filter, parameters = _dashboard_date_filters(start_date, end_date)
     brand_filter = ""
@@ -247,7 +344,12 @@ async def dashboard_summary(
 
 
 @app.get("/api/dashboard/export")
-async def dashboard_export(district: str | None = None) -> Response:
+@limiter.limit("10/minute")
+async def dashboard_export(
+    request: Request,
+    district: str | None = None,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> Response:
     query = """
         SELECT sessions.store_name, sessions.district, ai.brand, ai.product_name,
                ai.compliance_score, ai.risk_level, ai.violation_codes, ai.created_at
@@ -295,6 +397,12 @@ async def dashboard_export(district: str | None = None) -> Response:
         )
 
     filename = "satyalabel-audits.csv" if not district else "satyalabel-district-audits.csv"
+    write_audit_log(
+        user.username,
+        user.role,
+        "csv_exported",
+        {"report": "dashboard", "district": district},
+    )
     return Response(
         content=output.getvalue(),
         media_type="text/csv; charset=utf-8",
@@ -575,27 +683,210 @@ def _session_summary(connection: sqlite3.Connection, session: sqlite3.Row) -> di
 
 
 class _SpeakRequest(BaseModel):
-    text: str
-    language: str = "te"
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=4000)
+    language: str = Field(default="te", pattern="^(en|te|hi)$")
+
+    @field_validator("text")
+    @classmethod
+    def require_non_whitespace_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Text cannot be blank.")
+        return value
 
 
 class _ChatRequest(BaseModel):
-    question: str
-    language: str = "en"
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=2000)
+    language: str = Field(default="en", pattern="^(en|te|hi)$")
     audit_context: dict | None = None
+
+    @field_validator("question")
+    @classmethod
+    def require_non_whitespace_question(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("A question is required.")
+        return value
+
+    @field_validator("audit_context")
+    @classmethod
+    def limit_audit_context_size(cls, value: dict | None) -> dict | None:
+        if value is not None and len(json.dumps(value, ensure_ascii=False)) > 20_000:
+            raise ValueError("Audit context must be 20 KB or smaller.")
+        return value
 
 
 class _AuditSessionStart(BaseModel):
-    store_name: str
-    district: str
+    model_config = ConfigDict(extra="forbid")
+    store_name: str | None = Field(default=None, min_length=1, max_length=120)
+    district: str | None = Field(default=None, min_length=1, max_length=120)
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+
+    @field_validator("store_name", "district", "name")
+    @classmethod
+    def require_non_whitespace_value(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be blank.")
+        return value
+
+    @model_validator(mode="after")
+    def require_supported_session_fields(self):
+        if self.name is not None:
+            if self.store_name is not None or self.district is not None:
+                raise ValueError("Provide either name or store_name and district.")
+        elif self.store_name is None or self.district is None:
+            raise ValueError("Both store_name and district are required.")
+        return self
 
 
 class BarcodeRequest(BaseModel):
-    barcode: str
+    model_config = ConfigDict(extra="forbid")
+    barcode: StrictStr = Field(pattern=r"^\d{8,14}$")
+
+
+class ExportLogRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    audit_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+
+
+@app.post("/api/auth/login")
+@limiter.limit("5/minute")
+async def login(request: Request, payload: LoginRequest) -> dict[str, str]:
+    user = authenticate_user(payload.username, payload.password)
+    write_audit_log(
+        payload.username,
+        user.role if user else "anonymous",
+        "login",
+        {"success": user is not None},
+    )
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid username or password.")
+    return {
+        "access_token": create_access_token(user.username, user.role),
+        "token_type": "bearer",
+        "username": user.username,
+        "role": user.role,
+    }
+
+
+@app.get("/api/auth/me")
+async def auth_me(user: AuthenticatedUser = Depends(get_current_user)) -> dict[str, str]:
+    return {"username": user.username, "role": user.role}
+
+
+@app.get("/api/admin/audit-logs")
+async def admin_audit_logs(
+    limit: int = Query(default=100, ge=1, le=500),
+    role: str | None = Query(default=None, pattern="^(consumer|inspector|admin)$"),
+    action: str | None = Query(
+        default=None,
+        pattern="^(login|audit_created|session_started|pdf_exported|csv_exported)$",
+    ),
+    user: AuthenticatedUser = Depends(require_role("admin")),
+) -> dict[str, list[dict]]:
+    return {"audit_logs": read_audit_logs(limit, role=role, action=action)}
+
+
+def _dashboard_export_rows() -> list[dict]:
+    return read_audit_logs(limit=500)
+
+
+@app.get("/api/dashboard/export/csv")
+@limiter.limit("10/minute")
+async def export_dashboard_csv(
+    request: Request,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> Response:
+    write_audit_log(user.username, user.role, "csv_exported", {"report": "dashboard"})
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(
+        output,
+        fieldnames=("id", "username", "role", "action", "details", "created_at"),
+    )
+    writer.writeheader()
+    writer.writerows(_dashboard_export_rows())
+    return Response(
+        content="\ufeff" + output.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="satyalabel-audit-summary.csv"'},
+    )
+
+
+@app.get("/api/dashboard/export/pdf")
+@limiter.limit("10/minute")
+async def export_dashboard_pdf(
+    request: Request,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> Response:
+    write_audit_log(user.username, user.role, "pdf_exported", {"report": "dashboard"})
+    rows = _dashboard_export_rows()
+    output = io.BytesIO()
+    document = canvas.Canvas(output, pagesize=A4)
+    page_width, page_height = A4
+    y = page_height - 48
+    document.setTitle("SatyaLabel Audit Summary")
+    document.setFont("Helvetica-Bold", 16)
+    document.drawString(40, y, "SatyaLabel Audit Summary")
+    y -= 28
+    document.setFont("Helvetica", 8)
+    for row in rows:
+        line = (
+            f"{row['created_at']} | {row['username']} ({row['role']}) | "
+            f"{row['action']} | {row['details']}"
+        )
+        document.drawString(40, y, line[:150].encode("ascii", "replace").decode("ascii"))
+        y -= 13
+        if y < 45:
+            document.showPage()
+            document.setFont("Helvetica", 8)
+            y = page_height - 45
+    document.save()
+    return Response(
+        content=output.getvalue(),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="satyalabel-audit-summary.pdf"'},
+    )
+
+
+@app.post("/api/audit/export/csv")
+@limiter.limit("20/minute")
+async def log_csv_export(
+    request: Request,
+    payload: ExportLogRequest,
+    user: AuthenticatedUser = Depends(require_role("consumer")),
+) -> dict[str, bool]:
+    write_audit_log(user.username, user.role, "csv_exported", {"audit_id": payload.audit_id})
+    return {"logged": True}
+
+
+@app.get("/api/audit/pdf/{audit_id}")
+@limiter.limit("20/minute")
+async def download_audit_pdf(
+    request: Request,
+    audit_id: str,
+    user: AuthenticatedUser = Depends(require_role("consumer")),
+) -> FileResponse:
+    if not re.fullmatch(r"[a-f0-9]{32}", audit_id):
+        raise HTTPException(status_code=404, detail="Audit report not found.")
+    report_path = (STATIC_DIR / "reports" / f"{audit_id}-ingram-grievance.pdf").resolve()
+    if report_path.parent != (STATIC_DIR / "reports").resolve() or not report_path.is_file():
+        raise HTTPException(status_code=404, detail="Audit report not found.")
+    write_audit_log(user.username, user.role, "pdf_exported", {"audit_id": audit_id})
+    return FileResponse(report_path, media_type="application/pdf", filename=report_path.name)
 
 
 @app.post("/api/chat")
-async def chat(payload: _ChatRequest) -> dict[str, str]:
+@limiter.limit("10/minute")
+async def chat(
+    request: Request,
+    payload: _ChatRequest,
+    user: AuthenticatedUser = Depends(require_role("consumer")),
+) -> dict[str, str]:
     question = payload.question.strip()
     if not question:
         raise HTTPException(status_code=400, detail="A question is required.")
@@ -660,7 +951,12 @@ async def chat(payload: _ChatRequest) -> dict[str, str]:
 
 
 @app.post("/api/speak")
-async def speak_answer(payload: _SpeakRequest) -> dict[str, str | None]:
+@limiter.limit("20/minute")
+async def speak_answer(
+    request: Request,
+    payload: _SpeakRequest,
+    user: AuthenticatedUser = Depends(require_role("consumer")),
+) -> dict[str, str | None]:
     try:
         from backend.voice.tts_engine import _make_one
     except ModuleNotFoundError:
@@ -672,7 +968,12 @@ async def speak_answer(payload: _SpeakRequest) -> dict[str, str | None]:
 
 
 @app.post("/api/audit/barcode", response_model=AuditResponse)
-async def audit_by_barcode(payload: BarcodeRequest) -> AuditResponse:
+@limiter.limit("20/minute")
+async def audit_by_barcode(
+    request: Request,
+    payload: BarcodeRequest,
+    user: AuthenticatedUser = Depends(require_role("consumer")),
+) -> AuditResponse:
     code = payload.barcode.strip()
     products = _load_products_db()
 
@@ -722,6 +1023,7 @@ async def audit_by_barcode(payload: BarcodeRequest) -> AuditResponse:
     score, risk = score_label(violations)
     audit_id = uuid.uuid4().hex
     response = AuditResponse(
+        audit_id=audit_id,
         compliance_score=score,
         risk_level=risk,
         extracted_fields=extracted,
@@ -734,16 +1036,40 @@ async def audit_by_barcode(payload: BarcodeRequest) -> AuditResponse:
     _persist_standalone_audit(response, barcode=code)
     audio_files = await generate_audio_files(response.summary_te, response.summary_hi, audit_id, response.summary_en)
     response.audio_url = {language: (f"/static/audio/{filename}" if filename else None) for language, filename in audio_files.items()}
-    response.pdf_url = f"/static/reports/{generate_ingram_pdf(response, audit_id)}"
+    generate_ingram_pdf(response, audit_id)
+    response.pdf_url = f"/api/audit/pdf/{audit_id}"
+    write_audit_log(
+        user.username,
+        user.role,
+        "audit_created",
+        {"audit_id": audit_id, "source": extraction_mode},
+    )
     return response
 
 
 @app.post("/api/audit", response_model=AuditResponse)
-async def audit_label(front_image: UploadFile = File(...), back_image: UploadFile | None = File(None)) -> AuditResponse:
-    front_bytes = await front_image.read()
+@limiter.limit("10/minute")
+async def audit_label(
+    request: Request,
+    front_image: UploadFile = File(...),
+    back_image: UploadFile | None = File(None),
+    user: AuthenticatedUser = Depends(require_role("consumer")),
+) -> AuditResponse:
+    front_bytes = await front_image.read(10 * 1024 * 1024 + 1)
     if not front_bytes:
         raise HTTPException(status_code=400, detail="Front label image is empty")
-    back_bytes = await back_image.read() if back_image else None
+    if len(front_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Front image must be 10 MB or smaller.")
+    _validate_uploaded_image(front_image, front_bytes, "Front image")
+    back_bytes = (
+        await back_image.read(10 * 1024 * 1024 + 1)
+        if back_image
+        else None
+    )
+    if back_bytes and len(back_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Back image must be 10 MB or smaller.")
+    if back_image and back_bytes:
+        _validate_uploaded_image(back_image, back_bytes, "Back image")
     if back_image and not back_bytes:
         back_bytes = None
 
@@ -755,6 +1081,7 @@ async def audit_label(front_image: UploadFile = File(...), back_image: UploadFil
     score, risk = score_label(violations)
     audit_id = uuid.uuid4().hex
     response = AuditResponse(
+        audit_id=audit_id,
         compliance_score=score,
         risk_level=risk,
         extracted_fields=extracted,
@@ -767,16 +1094,26 @@ async def audit_label(front_image: UploadFile = File(...), back_image: UploadFil
     _persist_standalone_audit(response, photo_bytes=processed_front)
     audio_files = await generate_audio_files(response.summary_te, response.summary_hi, audit_id, response.summary_en)
     response.audio_url = {language: (f"/static/audio/{filename}" if filename else None) for language, filename in audio_files.items()}
-    response.pdf_url = f"/static/reports/{generate_ingram_pdf(response, audit_id)}"
+    generate_ingram_pdf(response, audit_id)
+    response.pdf_url = f"/api/audit/pdf/{audit_id}"
+    write_audit_log(
+        user.username,
+        user.role,
+        "audit_created",
+        {"audit_id": audit_id, "source": extraction_mode},
+    )
     return response
 
 
 @app.post("/api/audit/session/start")
-async def start_audit_session(payload: _AuditSessionStart) -> dict[str, str]:
-    store_name = payload.store_name.strip()
-    district = payload.district.strip()
-    if not store_name or not district:
-        raise HTTPException(status_code=422, detail="Store name and district are required.")
+@limiter.limit("10/minute")
+async def start_audit_session(
+    request: Request,
+    payload: _AuditSessionStart,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> dict[str, str]:
+    store_name = payload.store_name or payload.name
+    district = payload.district
 
     session_id = uuid.uuid4().hex
     created_at = datetime.now(timezone.utc).isoformat()
@@ -789,15 +1126,28 @@ async def start_audit_session(payload: _AuditSessionStart) -> dict[str, str]:
     except sqlite3.Error as error:
         logger.exception("Could not create audit session")
         raise HTTPException(status_code=500, detail="The audit session could not be saved.") from error
-    return {"session_id": session_id, "store_name": store_name, "district": district}
+    write_audit_log(
+        user.username,
+        user.role,
+        "session_started",
+        {"session_id": session_id},
+    )
+    return {
+        "session_id": session_id,
+        "store_name": store_name or "Batch audit",
+        "district": district or "",
+    }
 
 
 @app.post("/api/audit/session/{session_id}/item")
+@limiter.limit("10/minute")
 async def audit_session_item(
+    request: Request,
     session_id: str,
     front_image: UploadFile = File(...),
     back_image: UploadFile | None = File(None),
     barcode: str | None = Form(None),
+    user: AuthenticatedUser = Depends(require_role("inspector")),
 ) -> dict:
     with get_connection() as connection:
         session = connection.execute(
@@ -807,10 +1157,17 @@ async def audit_session_item(
     if session is None:
         raise HTTPException(status_code=404, detail="Audit session not found.")
 
-    front_bytes = await front_image.read()
+    front_bytes = await front_image.read(10 * 1024 * 1024 + 1)
     if not front_bytes:
         raise HTTPException(status_code=400, detail="Front label image is empty.")
-    back_bytes = await back_image.read() if back_image else None
+    if len(front_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Front image must be 10 MB or smaller.")
+    _validate_uploaded_image(front_image, front_bytes, "Front image")
+    back_bytes = await back_image.read(10 * 1024 * 1024 + 1) if back_image else None
+    if back_bytes and len(back_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Back image must be 10 MB or smaller.")
+    if back_image and back_bytes:
+        _validate_uploaded_image(back_image, back_bytes, "Back image")
     if back_image and not back_bytes:
         back_bytes = None
 
@@ -880,6 +1237,12 @@ async def audit_session_item(
         logger.exception("Could not save item in audit session %s", session_id)
         raise HTTPException(status_code=500, detail="The audited pack could not be saved.") from error
 
+    write_audit_log(
+        user.username,
+        user.role,
+        "audit_created",
+        {"audit_id": item_id, "session_id": session_id, "source": extraction_mode},
+    )
     return {
         "item": _audit_item_from_row(item_row),
         "duplicate_merged": duplicate_merged,
@@ -889,7 +1252,10 @@ async def audit_session_item(
 
 
 @app.get("/api/audit/session/{session_id}")
-async def get_audit_session(session_id: str) -> dict:
+async def get_audit_session(
+    session_id: str,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> dict:
     with get_connection() as connection:
         session = connection.execute(
             "SELECT * FROM audit_sessions WHERE id = ?",
@@ -901,7 +1267,12 @@ async def get_audit_session(session_id: str) -> dict:
 
 
 @app.get("/api/audit/session/{session_id}/pdf")
-async def get_audit_session_pdf(session_id: str) -> dict[str, str]:
+@limiter.limit("10/minute")
+async def get_audit_session_pdf(
+    request: Request,
+    session_id: str,
+    user: AuthenticatedUser = Depends(require_role("inspector")),
+) -> dict[str, str]:
     with get_connection() as connection:
         session = connection.execute(
             "SELECT * FROM audit_sessions WHERE id = ?",
@@ -916,4 +1287,10 @@ async def get_audit_session_pdf(session_id: str) -> dict[str, str]:
     except Exception as error:
         logger.exception("Could not generate PDF for audit session %s", session_id)
         raise HTTPException(status_code=500, detail="The session PDF could not be generated.") from error
+    write_audit_log(
+        user.username,
+        user.role,
+        "pdf_exported",
+        {"session_id": session_id},
+    )
     return {"pdf_url": f"/static/reports/{filename}"}
