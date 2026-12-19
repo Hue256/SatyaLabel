@@ -63,6 +63,7 @@ chainlit.md
 
 # Data and databases
 agenthub/agents/youtube/db
+backend/data/satyalabel.db
 
 # Archive files and large assets
 **/*.zip

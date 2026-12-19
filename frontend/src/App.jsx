@@ -1,11 +1,14 @@
-﻿import React, { useState } from "react";
+﻿import React, { lazy, Suspense, useState } from "react";
 import BarcodeScanner from "./components/Capture/BarcodeScanner";
 import CameraCapture from "./components/Capture/CameraCapture";
 import Scorecard from "./components/Dashboard/Scorecard";
 import ExtractedFieldsTable from "./components/Dashboard/ExtractedFieldsTable";
 import ViolationCard from "./components/Dashboard/ViolationCard";
 import ChatWidget from "./components/ChatWidget";
+import BatchAuditPanel from "./components/BatchAuditPanel";
 import { auditByBarcode, auditLabel } from "./api/client";
+
+const HeatMapDashboard = lazy(() => import("./components/HeatMapDashboard"));
 
 const OFFICIAL_RULES = [
   {
@@ -129,16 +132,21 @@ function downloadAuditCsv(audit) {
 
 export default function App() {
   const [audit, setAudit] = useState(null);
+  const [chatAuditContext, setChatAuditContext] = useState(null);
 
   return (
     <>
-      <AppScreen audit={audit} setAudit={setAudit} />
-      <ChatWidget auditContext={audit} />
+      <AppScreen
+        audit={audit}
+        setAudit={setAudit}
+        onAuditContextChange={setChatAuditContext}
+      />
+      <ChatWidget auditContext={chatAuditContext ?? audit} />
     </>
   );
 }
 
-function AppScreen({ audit, setAudit }) {
+function AppScreen({ audit, setAudit, onAuditContextChange }) {
   const [mode, setMode] = useState("audit");
   const [barcode, setBarcode] = useState("");
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -152,6 +160,7 @@ function AppScreen({ audit, setAudit }) {
 
   const completeAudit = (result, scannedBarcode = "") => {
     setAudit(result);
+    onAuditContextChange(result);
     const entry = {
       timestamp: new Date().toISOString(),
       product_name: result.extracted_fields?.product_name ?? "Unknown product",
@@ -395,7 +404,7 @@ function AppScreen({ audit, setAudit }) {
           </p>
         </div>
 
-        <div role="tablist" aria-label="SatyaLabel modes" className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-900 p-1.5">
+        <div role="tablist" aria-label="SatyaLabel modes" className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 p-1.5 sm:grid-cols-4">
           <button
             type="button"
             role="tab"
@@ -415,6 +424,22 @@ function AppScreen({ audit, setAudit }) {
           <button
             type="button"
             role="tab"
+            aria-selected={mode === "batch"}
+            onClick={() => setMode("batch")}
+            className={`rounded-xl px-2 py-2.5 text-left transition sm:px-3 ${
+              mode === "batch"
+                ? "bg-emerald-500 text-slate-950 shadow"
+                : "text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <span className="block text-xs font-extrabold sm:text-sm">Store Audit (Batch)</span>
+            <span className={`block text-[10px] font-bold ${mode === "batch" ? "text-slate-800" : "text-slate-500"}`}>
+              Multi-item
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={mode === "verify"}
             onClick={() => setMode("verify")}
             className={`rounded-xl px-3 py-2.5 text-left transition ${
@@ -426,6 +451,22 @@ function AppScreen({ audit, setAudit }) {
             <span className="block text-sm font-extrabold">2D Verify (GS1)</span>
             <span className={`block text-[10px] font-bold ${mode === "verify" ? "text-slate-800" : "text-slate-500"}`}>
               Mode 2 · Coming soon
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "dashboard"}
+            onClick={() => setMode("dashboard")}
+            className={`rounded-xl px-3 py-2.5 text-left transition ${
+              mode === "dashboard"
+                ? "bg-emerald-500 text-slate-950 shadow"
+                : "text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <span className="block text-xs font-extrabold sm:text-sm">Heat-Map Dashboard</span>
+            <span className={`block text-[10px] font-bold ${mode === "dashboard" ? "text-slate-800" : "text-slate-500"}`}>
+              Inspector view
             </span>
           </button>
         </div>
@@ -530,6 +571,18 @@ function AppScreen({ audit, setAudit }) {
               </div>
             </details>
           </>
+        ) : mode === "batch" ? (
+          <BatchAuditPanel onAuditCompleted={onAuditContextChange} />
+        ) : mode === "dashboard" ? (
+          <Suspense
+            fallback={
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm font-bold text-slate-300">
+                Loading compliance heat map...
+              </div>
+            }
+          >
+            <HeatMapDashboard />
+          </Suspense>
         ) : (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 text-center">
             <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
@@ -610,7 +663,10 @@ function AppScreen({ audit, setAudit }) {
                       <li key={`${entry.timestamp}-${entry.barcode ?? "photo"}-${index}`}>
                         <button
                           type="button"
-                          onClick={() => setAudit(entry.audit)}
+                          onClick={() => {
+                            setAudit(entry.audit);
+                            onAuditContextChange(entry.audit);
+                          }}
                           className="w-full flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 px-3 py-2.5 text-left transition"
                         >
                           <span className="min-w-0">

@@ -34,6 +34,10 @@ yarn install
 yarn start
 \\\
 
+### Inspector dashboard data
+
+Run `python backend\seed_db.py` to populate the local SQLite database with 500 repeatable sample audits across Andhra Pradesh. The inspector dashboard reads store-level data from `/api/dashboard/stores`, filtered violation summaries from `/api/dashboard/summary`, and district CSV exports from `/api/dashboard/export`.
+
 ---
 
 ## AI Tool & API Disclosure (HackWithAditya Rulebook Section 06)
