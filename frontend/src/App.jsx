@@ -67,6 +67,27 @@ function OfficialRuleIcons({ language }) {
   );
 }
 
+function InspectorAccessPrompt({ feature, onLogin }) {
+  return (
+    <section className="rounded-2xl border border-amber-500/30 bg-slate-900 p-6 text-center">
+      <p className="text-xs font-extrabold uppercase tracking-widest text-amber-300">
+        Inspector access required
+      </p>
+      <h2 className="mt-2 text-xl font-extrabold text-slate-100">{feature} is locked</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
+        Sign in with an inspector or admin account to access store audits and compliance data.
+      </p>
+      <button
+        type="button"
+        onClick={onLogin}
+        className="mt-4 min-h-[42px] rounded-xl bg-emerald-500 px-4 text-sm font-extrabold text-slate-950 transition hover:bg-emerald-400"
+      >
+        Sign in or switch account
+      </button>
+    </section>
+  );
+}
+
 const DEMO_BARCODES = [
   { code: "8901063371250", label: "Britannia Marie Gold", badge: "GREEN" },
   { code: "2000000000017", label: "Expired Biscuit Pack", badge: "RED" },
@@ -217,14 +238,9 @@ function AppScreen({
   const [error, setError] = useState("");
   const [fallbackNotice, setFallbackNotice] = useState("");
   const [dashboardExportError, setDashboardExportError] = useState("");
+  const [loginRequest, setLoginRequest] = useState(0);
   const canInspect = ["inspector", "admin"].includes(user?.role);
   const t = (message) => translate(language, message);
-
-  useEffect(() => {
-    if (!canInspect && (mode === "batch" || mode === "dashboard")) {
-      setMode("audit");
-    }
-  }, [canInspect, mode]);
 
   const recordCsvAndDownload = async () => {
     try {
@@ -238,6 +254,7 @@ function AppScreen({
   const loginControl = (
     <LoginModal
       user={user}
+      openRequest={loginRequest}
       onAuthenticated={onAuthenticated}
       language={language}
       onLogout={() => {
@@ -583,7 +600,6 @@ function AppScreen({
               {t("Mode 1 · Active")}
             </span>
           </button>
-          {canInspect && (
           <button
             type="button"
             role="tab"
@@ -597,10 +613,13 @@ function AppScreen({
           >
             <span className="block text-xs font-extrabold sm:text-sm">{t("Store Audit (Batch)")}</span>
             <span className={`block text-[10px] font-bold ${mode === "batch" ? "text-slate-800" : "text-slate-500"}`}>
+<<<<<<< HEAD
               {t("Multi-item")}
+=======
+              {canInspect ? "Multi-item" : "Inspector sign-in required"}
+>>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
             </span>
           </button>
-          )}
           <button
             type="button"
             role="tab"
@@ -617,7 +636,6 @@ function AppScreen({
               {t("Mode 2 · Coming soon")}
             </span>
           </button>
-          {canInspect && (
           <button
             type="button"
             role="tab"
@@ -631,10 +649,13 @@ function AppScreen({
           >
             <span className="block text-xs font-extrabold sm:text-sm">{t("Heat-Map Dashboard")}</span>
             <span className={`block text-[10px] font-bold ${mode === "dashboard" ? "text-slate-800" : "text-slate-500"}`}>
+<<<<<<< HEAD
               {t("Inspector view")}
+=======
+              {canInspect ? "Inspector view" : "Inspector sign-in required"}
+>>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
             </span>
           </button>
-          )}
         </div>
 
         {mode === "audit" ? (
@@ -738,9 +759,17 @@ function AppScreen({
             </details>
           </>
         ) : mode === "batch" && canInspect ? (
+<<<<<<< HEAD
           <BatchAuditPanel
             onAuditCompleted={onAuditContextChange}
             language={language}
+=======
+          <BatchAuditPanel onAuditCompleted={onAuditContextChange} />
+        ) : mode === "batch" ? (
+          <InspectorAccessPrompt
+            feature="Store Audit (Batch)"
+            onLogin={() => setLoginRequest((current) => current + 1)}
+>>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
           />
         ) : mode === "dashboard" && canInspect ? (
           <Suspense
@@ -752,6 +781,11 @@ function AppScreen({
           >
             <HeatMapDashboard language={language} />
           </Suspense>
+        ) : mode === "dashboard" ? (
+          <InspectorAccessPrompt
+            feature="Heat-Map Dashboard"
+            onLogin={() => setLoginRequest((current) => current + 1)}
+          />
         ) : mode === "verify" ? (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 text-center">
             <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">

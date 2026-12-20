@@ -1,4 +1,5 @@
 import sqlite3
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from backend import auth
 from backend import main as main_module
 from backend.main import app
 from backend.schemas import ExtractedLabel
+from backend.voice import tts_engine
 
 
 def _login(client, username):
@@ -302,3 +304,60 @@ def test_login_rate_limit_returns_429(tmp_path, monkeypatch):
     assert responses[5].json() == {
         "detail": "Too many requests. Please wait and try again."
     }
+
+
+def test_preflight_and_consumer_assistant_routes_are_public(monkeypatch):
+    class FakeModels:
+        @staticmethod
+        def generate_content(*, model, contents):
+            assert model == "gemini-3.5-flash-lite"
+            assert "Consumer question:" in contents
+            return SimpleNamespace(text="Check the package declaration.")
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-api-key")
+    monkeypatch.setattr(
+        main_module.genai,
+        "Client",
+        lambda api_key: SimpleNamespace(models=FakeModels()),
+    )
+
+    async def no_audio(_text, _language, _filename):
+        return None
+
+    monkeypatch.setattr(tts_engine, "_make_one", no_audio)
+
+    with TestClient(app, client=("198.51.100.91", 12345)) as client:
+        origin = (
+            "http://localhost:3000"
+            if main_module.origins == ["*"]
+            else main_module.origins[0]
+        )
+        for path in ("/api/chat", "/api/dashboard/summary", "/api/admin/audit-logs"):
+            response = client.options(
+                path,
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "authorization,content-type",
+                },
+            )
+            assert response.status_code == 200
+            assert response.headers["access-control-allow-origin"] in {origin, "*"}
+            assert "POST" in response.headers["access-control-allow-methods"]
+
+        chat_response = client.post(
+            "/api/chat",
+            json={"question": "How do I check an FSSAI number?"},
+        )
+        assert chat_response.status_code == 200
+        assert chat_response.json()["reply"] == "Check the package declaration."
+
+        speak_response = client.post(
+            "/api/speak",
+            json={"text": "Check the package declaration.", "language": "en"},
+        )
+        assert speak_response.status_code == 200
+        assert speak_response.json() == {"audio_url": None}
+
+        assert client.get("/api/dashboard/summary").status_code == 401
+        assert client.get("/api/admin/audit-logs").status_code == 401

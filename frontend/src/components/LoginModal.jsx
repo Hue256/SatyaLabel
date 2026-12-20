@@ -1,8 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { clearAuthToken, login } from "../api/auth";
 import { translate } from "../i18n";
 
+<<<<<<< HEAD
 export default function LoginModal({ user, onAuthenticated, onLogout, language = "en" }) {
+=======
+export default function LoginModal({ user, openRequest = 0, onAuthenticated, onLogout }) {
+>>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
   const [open, setOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -14,6 +18,10 @@ export default function LoginModal({ user, onAuthenticated, onLogout, language =
     inspector: "border-amber-500/30 bg-amber-500/10 text-amber-300",
     admin: "border-rose-500/30 bg-rose-500/10 text-rose-300",
   };
+
+  useEffect(() => {
+    if (openRequest > 0) setOpen(true);
+  }, [openRequest]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();

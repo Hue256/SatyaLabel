@@ -108,13 +108,6 @@ async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) 
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 origins = [origin.strip() for origin in os.environ.get("CORS_ORIGINS", "*").split(",") if origin.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=origins != ["*"],
-    allow_origins=origins,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 logger = logging.getLogger(__name__)
 
 
@@ -175,6 +168,9 @@ def _validate_uploaded_image(upload: UploadFile, content: bytes, field_name: str
 
 @app.middleware("http")
 async def enforce_reserved_role_paths(request: Request, call_next):
+    if request.method == "OPTIONS":
+        return Response(status_code=200)
+
     path = request.url.path
     required_role = None
     if path == "/api/audit/session" or path.startswith("/api/audit/session/"):
@@ -183,10 +179,13 @@ async def enforce_reserved_role_paths(request: Request, call_next):
         required_role = "admin"
     elif path == "/api/dashboard" or path.startswith("/api/dashboard/"):
         required_role = "inspector"
+    elif path in {"/api/chat", "/api/speak"}:
+        if request.method != "POST":
+            required_role = "consumer"
     elif (
         path == "/api/audit"
         or path.startswith("/api/audit/")
-        or path in {"/api/chat", "/api/speak", "/api/auth/me"}
+        or path == "/api/auth/me"
     ):
         required_role = "consumer"
 
@@ -206,6 +205,15 @@ async def enforce_reserved_role_paths(request: Request, call_next):
                 content={"detail": "Your account role cannot access this endpoint."},
             )
     return await call_next(request)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=origins != ["*"],
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/health")
@@ -885,7 +893,6 @@ async def download_audit_pdf(
 async def chat(
     request: Request,
     payload: _ChatRequest,
-    user: AuthenticatedUser = Depends(require_role("consumer")),
 ) -> dict[str, str]:
     question = payload.question.strip()
     if not question:
@@ -955,7 +962,6 @@ async def chat(
 async def speak_answer(
     request: Request,
     payload: _SpeakRequest,
-    user: AuthenticatedUser = Depends(require_role("consumer")),
 ) -> dict[str, str | None]:
     try:
         from backend.voice.tts_engine import _make_one
