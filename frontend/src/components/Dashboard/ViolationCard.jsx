@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { translate } from "../../i18n";
 
-export default function ViolationCard({ violation }) {
+export default function ViolationCard({ violation, language = "en" }) {
   const [open, setOpen] = useState(false);
+  const t = (message) => translate(language, message);
   const badgeClass =
     violation.severity === "RED" ? "bg-rose-500 text-white" : "bg-amber-400 text-slate-950";
 
@@ -25,13 +27,13 @@ export default function ViolationCard({ violation }) {
       {open && (
         <div className="border-t border-slate-800 p-4 space-y-2.5">
           <p className="text-[10px] font-black tracking-widest text-emerald-400 uppercase">
-            STATUTORY REFERENCE
+            {t("STATUTORY REFERENCE")}
           </p>
           <p className="text-xs font-extrabold text-slate-200">{violation.citation}</p>
           <p className="text-sm text-slate-400 leading-relaxed">{violation.explanation}</p>
           <div className="rounded-xl bg-slate-800/80 p-3 mt-1">
             <p className="text-[10px] font-black tracking-widest text-slate-300 uppercase">
-              NEXT STEP
+              {t("NEXT STEP")}
             </p>
             <p className="text-xs text-slate-200 mt-1">{violation.remediation}</p>
           </div>

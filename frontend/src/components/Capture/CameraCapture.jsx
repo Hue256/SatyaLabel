@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import { compressImage, formatBytes } from "../../utils/imageCompressor";
+import { translate } from "../../i18n";
 
-function UploadCard({ label, required, image, onPick }) {
+function UploadCard({ label, required, image, onPick, t }) {
   return (
     <div
       className={`rounded-2xl border p-4 space-y-3 bg-slate-900/80 ${
@@ -11,11 +12,11 @@ function UploadCard({ label, required, image, onPick }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-base font-extrabold text-slate-100">{label}</p>
-          <p className="text-xs text-slate-400 mt-0.5">{required ? "Required" : "Optional"}</p>
+          <p className="text-xs text-slate-400 mt-0.5">{t(required ? "Required" : "Optional")}</p>
         </div>
         {image && (
           <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300">
-            {image.compressed ? "Compressed" : "Ready"}
+            {t(image.compressed ? "Compressed" : "Ready")}
           </span>
         )}
       </div>
@@ -36,9 +37,9 @@ function UploadCard({ label, required, image, onPick }) {
             <span className="w-9 h-9 rounded-full border border-emerald-400/60 text-emerald-400 flex items-center justify-center text-2xl font-light mb-2">
               +
             </span>
-            <span className="text-sm font-bold text-slate-200">Choose or snap label photo</span>
+            <span className="text-sm font-bold text-slate-200">{t("Choose or snap label photo")}</span>
             <span className="text-xs text-slate-400 mt-1">
-              JPG, PNG &middot; auto-compressed under 250 KB
+              {t("JPG, PNG · auto-compressed under 250 KB")}
             </span>
           </>
         )}
@@ -53,11 +54,12 @@ function UploadCard({ label, required, image, onPick }) {
   );
 }
 
-export default function CameraCapture({ onAudit, busy }) {
+export default function CameraCapture({ onAudit, busy, language = "en" }) {
   const frontRef = useRef(null);
   const backRef = useRef(null);
   const [front, setFront] = useState(null);
   const [back, setBack] = useState(null);
+  const t = (message) => translate(language, message);
 
   const onFile = async (event, setter) => {
     const file = event.target.files?.[0];
@@ -86,14 +88,16 @@ export default function CameraCapture({ onAudit, busy }) {
       />
 
       <UploadCard
-        label="Front of package"
+        label={t("Front of package")}
         required
         image={front}
+        t={t}
         onPick={() => frontRef.current?.click()}
       />
       <UploadCard
-        label="Back of package"
+        label={t("Back of package")}
         image={back}
+        t={t}
         onPick={() => backRef.current?.click()}
       />
 
@@ -107,7 +111,7 @@ export default function CameraCapture({ onAudit, busy }) {
             : "bg-slate-800 text-slate-500 cursor-not-allowed"
         }`}
       >
-        <span>{busy ? "Auditing..." : "Audit label"}</span>
+        <span>{t(busy ? "Auditing..." : "Audit label")}</span>
         <span className="text-xl">&rarr;</span>
       </button>
     </div>

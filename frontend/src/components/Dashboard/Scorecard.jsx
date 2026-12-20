@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import AudioPlayer from "../AudioPlayer";
 import { backendFetch, resolveAssetUrl } from "../../api/client";
+import { translate } from "../../i18n";
 
 const languages = { en: "English", te: "\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41", hi: "\u0939\u093F\u0928\u094D\u0926\u0940" };
 const speechLangMap = { en: "en-IN", te: "te-IN", hi: "hi-IN" };
@@ -116,13 +117,13 @@ function buildVoiceAnswer(transcript, language, audit) {
   return language === "te" ? audit.summary_te : language === "hi" ? audit.summary_hi : audit.summary_en;
 }
 
-export default function Scorecard({ audit }) {
-  const [language, setLanguage] = useState("en");
+export default function Scorecard({ audit, language = "en" }) {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
   const activeAudioRef = useRef(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const t = (message) => translate(language, message);
 
   const badgeStyle =
     audit.risk_level === "GREEN"
@@ -148,12 +149,6 @@ export default function Scorecard({ audit }) {
 
   useEffect(() => () => stopAllVoice(), []);
 
-  const handleLanguageChange = (key) => {
-    stopAllVoice();
-    setVoiceNote("");
-    setLanguage(key);
-  };
-
   const downloadPdf = async () => {
     if (!audit.pdf_url) return;
     setPdfBusy(true);
@@ -173,7 +168,7 @@ export default function Scorecard({ audit }) {
       link.click();
       URL.revokeObjectURL(blobUrl);
     } catch (downloadError) {
-      setVoiceNote(downloadError.message || "Could not download the PDF report.");
+      setVoiceNote(t(downloadError.message || "Could not download the PDF report."));
     } finally {
       setPdfBusy(false);
     }
@@ -248,14 +243,14 @@ export default function Scorecard({ audit }) {
   const handleVoiceAsk = () => {
     if (speaking) {
       stopAllVoice();
-      setVoiceNote("Voice playback stopped.");
+      setVoiceNote(t("Voice playback stopped."));
       return;
     }
     if (listening) return;
 
     const SpeechRec = window.SpeechRecognition ?? window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setVoiceNote("Voice mic not supported in this browser; playing full verdict.");
+      setVoiceNote(t("Voice mic not supported in this browser; playing full verdict."));
       speakText(summary, true);
       return;
     }
@@ -264,7 +259,9 @@ export default function Scorecard({ audit }) {
     recognition.lang = speechLangMap[language] ?? "en-IN";
     recognition.interimResults = false;
     setListening(true);
-    setVoiceNote(`Listening in ${languages[language]}... Ask about product name, price, expiry, or FSSAI.`);
+    setVoiceNote(
+      `${t("Listening in")} ${languages[language]}... ${t("Ask about product name, price, expiry, or FSSAI.")}`,
+    );
 
     recognition.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript ?? "";
@@ -276,7 +273,7 @@ export default function Scorecard({ audit }) {
     };
     recognition.onerror = () => {
       setListening(false);
-      setVoiceNote("Could not capture mic audio. Try again or use the audio player.");
+      setVoiceNote(t("Could not capture mic audio. Try again or use the audio player."));
     };
     recognition.onend = () => setListening(false);
     recognition.start();
@@ -286,7 +283,7 @@ export default function Scorecard({ audit }) {
     <div className="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-4 shadow-xl">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-extrabold tracking-widest text-slate-400 uppercase">
-          OVERALL COMPLIANCE
+          {t("OVERALL COMPLIANCE")}
         </span>
         <span className={`rounded-full px-3 py-1 text-[11px] font-black ${badgeStyle}`}>
           &bull; {audit.risk_level}
@@ -301,29 +298,12 @@ export default function Scorecard({ audit }) {
       <p className="text-sm leading-relaxed text-slate-200">{summary}</p>
       <hr className="border-slate-800" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(languages).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => handleLanguageChange(key)}
-              className={`min-h-[38px] rounded-full px-3.5 text-xs font-extrabold border transition ${
-                language === key
-                  ? "bg-white text-slate-950 border-white"
-                  : "border-slate-700 text-slate-200 hover:border-slate-500"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={handleVoiceAsk}
           disabled={listening}
-          className={`min-h-[38px] rounded-full px-3.5 text-xs font-extrabold border transition ${
+          className={`min-h-11 rounded-full px-3.5 text-xs font-extrabold border transition ${
             speaking
               ? "bg-rose-500 text-white border-rose-400"
               : listening
@@ -331,11 +311,11 @@ export default function Scorecard({ audit }) {
               : "border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/10"
           }`}
         >
-          {speaking ? "Stop voice" : listening ? "Listening..." : "Ask by voice"}
+          {t(speaking ? "Stop voice" : listening ? "Listening..." : "Ask by voice")}
         </button>
       </div>
 
-      {voiceNote && <p className="text-xs text-emerald-300/90 leading-relaxed">{voiceNote}</p>}
+      {voiceNote && <p className="text-xs text-emerald-300/90 leading-relaxed">{t(voiceNote)}</p>}
       <AudioPlayer language={language} url={audit.audio_url?.[language]} />
 
       {audit.pdf_url && (
@@ -345,7 +325,7 @@ export default function Scorecard({ audit }) {
           disabled={pdfBusy}
           className="w-full min-h-[48px] rounded-xl bg-white hover:bg-slate-200 text-slate-950 px-4 flex items-center justify-center gap-2 text-xs font-black transition"
         >
-          <span>{pdfBusy ? "Preparing PDF..." : "Download INGRAM complaint PDF"}</span>
+          <span>{t(pdfBusy ? "Preparing PDF..." : "Download INGRAM complaint PDF")}</span>
           <span className="text-base">&darr;</span>
         </button>
       )}
