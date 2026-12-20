@@ -117,7 +117,7 @@ function buildVoiceAnswer(transcript, language, audit) {
   return language === "te" ? audit.summary_te : language === "hi" ? audit.summary_hi : audit.summary_en;
 }
 
-export default function Scorecard({ audit, language = "en", onLanguageChange }) {
+export default function Scorecard({ audit, language = "en" }) {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
@@ -148,12 +148,6 @@ export default function Scorecard({ audit, language = "en", onLanguageChange }) 
   };
 
   useEffect(() => () => stopAllVoice(), []);
-
-  const handleLanguageChange = (key) => {
-    stopAllVoice();
-    setVoiceNote("");
-    onLanguageChange?.(key);
-  };
 
   const downloadPdf = async () => {
     if (!audit.pdf_url) return;
@@ -304,25 +298,7 @@ export default function Scorecard({ audit, language = "en", onLanguageChange }) 
       <p className="text-sm leading-relaxed text-slate-200">{summary}</p>
       <hr className="border-slate-800" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label={t("Select language")} className="flex flex-wrap gap-2">
-          {Object.entries(languages).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={language === key}
-              onClick={() => handleLanguageChange(key)}
-              className={`min-h-11 rounded-full px-3.5 text-xs font-extrabold border transition ${
-                language === key
-                  ? "bg-white text-slate-950 border-white"
-                  : "border-slate-700 text-slate-200 hover:border-slate-500"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={handleVoiceAsk}

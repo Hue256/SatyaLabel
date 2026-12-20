@@ -485,7 +485,6 @@ function AppScreen({
               <Scorecard
                 audit={audit}
                 language={language}
-                onLanguageChange={setLanguage}
               />
               <button
                 type="button"
