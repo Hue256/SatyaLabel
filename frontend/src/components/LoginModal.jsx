@@ -2,11 +2,7 @@ import React, { useEffect, useState } from "react";
 import { clearAuthToken, login } from "../api/auth";
 import { translate } from "../i18n";
 
-<<<<<<< HEAD
-export default function LoginModal({ user, onAuthenticated, onLogout, language = "en" }) {
-=======
-export default function LoginModal({ user, openRequest = 0, onAuthenticated, onLogout }) {
->>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
+export default function LoginModal({ user, openRequest = 0, onAuthenticated, onLogout, language = "en" }) {
   const [open, setOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
