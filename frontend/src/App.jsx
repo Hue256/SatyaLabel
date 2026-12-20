@@ -613,11 +613,7 @@ function AppScreen({
           >
             <span className="block text-xs font-extrabold sm:text-sm">{t("Store Audit (Batch)")}</span>
             <span className={`block text-[10px] font-bold ${mode === "batch" ? "text-slate-800" : "text-slate-500"}`}>
-<<<<<<< HEAD
-              {t("Multi-item")}
-=======
-              {canInspect ? "Multi-item" : "Inspector sign-in required"}
->>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
+              {canInspect ? t("Multi-item") : t("Inspector sign-in required")}
             </span>
           </button>
           <button
@@ -649,11 +645,7 @@ function AppScreen({
           >
             <span className="block text-xs font-extrabold sm:text-sm">{t("Heat-Map Dashboard")}</span>
             <span className={`block text-[10px] font-bold ${mode === "dashboard" ? "text-slate-800" : "text-slate-500"}`}>
-<<<<<<< HEAD
-              {t("Inspector view")}
-=======
-              {canInspect ? "Inspector view" : "Inspector sign-in required"}
->>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
+              {canInspect ? t("Inspector view") : t("Inspector sign-in required")}
             </span>
           </button>
         </div>
@@ -759,17 +751,14 @@ function AppScreen({
             </details>
           </>
         ) : mode === "batch" && canInspect ? (
-<<<<<<< HEAD
           <BatchAuditPanel
             onAuditCompleted={onAuditContextChange}
             language={language}
-=======
-          <BatchAuditPanel onAuditCompleted={onAuditContextChange} />
+          />
         ) : mode === "batch" ? (
           <InspectorAccessPrompt
             feature="Store Audit (Batch)"
             onLogin={() => setLoginRequest((current) => current + 1)}
->>>>>>> 59fc0af (chore: finalize Phase-2 SatyaLabel submission (R1-R5, NFR))
           />
         ) : mode === "dashboard" && canInspect ? (
           <Suspense
