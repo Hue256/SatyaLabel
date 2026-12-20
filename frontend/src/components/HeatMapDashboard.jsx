@@ -7,6 +7,7 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { backendFetch } from "../api/client";
+import { translate } from "../i18n";
 const RULE_TYPES = ["Legal Metrology", "FSSAI", "Product Safety"];
 
 const RATE_COLORS = {
@@ -60,7 +61,8 @@ function ViolationBars({ title, rows, labelKey }) {
   );
 }
 
-export default function HeatMapDashboard() {
+export default function HeatMapDashboard({ language = "en" }) {
+  const t = (message) => translate(language, message);
   const [stores, setStores] = useState([]);
   const [summary, setSummary] = useState({
     total_audits: 0,
@@ -168,29 +170,29 @@ export default function HeatMapDashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
-            Inspector analytics
+            {t("Inspector analytics")}
           </p>
           <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
-            Compliance heat map
+            {t("Compliance heat map")}
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Store audit patterns across Andhra Pradesh.
+            {t("Store audit patterns across Andhra Pradesh.")}
           </p>
         </div>
         <button
           type="button"
           onClick={downloadDistrictCsv}
           disabled={exporting}
-          className="min-h-[42px] rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-500/20 disabled:cursor-wait disabled:opacity-60"
+          className="min-h-11 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-500/20 disabled:cursor-wait disabled:opacity-60"
         >
-          {exporting ? "Preparing CSV..." : "Download District CSV"}
+          {t(exporting ? "Preparing CSV..." : "Download District CSV")}
         </button>
       </div>
 
       <section className="grid gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <label htmlFor="dashboard-brand" className="mb-1.5 block text-xs font-bold text-slate-300">
-            Brand
+            {t("Brand")}
           </label>
           <select
             id="dashboard-brand"
@@ -198,7 +200,7 @@ export default function HeatMapDashboard() {
             onChange={(event) => updateFilter("brand", event.target.value)}
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
           >
-            <option value="">All brands</option>
+            <option value="">{t("All brands")}</option>
             {brandOptions.map((brand) => (
               <option key={brand} value={brand}>{brand}</option>
             ))}
@@ -209,7 +211,7 @@ export default function HeatMapDashboard() {
         </div>
         <div>
           <label htmlFor="dashboard-rule-type" className="mb-1.5 block text-xs font-bold text-slate-300">
-            Rule Type
+            {t("Rule Type")}
           </label>
           <select
             id="dashboard-rule-type"
@@ -217,7 +219,7 @@ export default function HeatMapDashboard() {
             onChange={(event) => updateFilter("rule_type", event.target.value)}
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
           >
-            <option value="">All rule types</option>
+            <option value="">{t("All rule types")}</option>
             {RULE_TYPES.map((ruleType) => (
               <option key={ruleType} value={ruleType}>{ruleType}</option>
             ))}
@@ -225,7 +227,7 @@ export default function HeatMapDashboard() {
         </div>
         <div>
           <label htmlFor="dashboard-start-date" className="mb-1.5 block text-xs font-bold text-slate-300">
-            From
+            {t("From")}
           </label>
           <input
             id="dashboard-start-date"
@@ -237,7 +239,7 @@ export default function HeatMapDashboard() {
         </div>
         <div>
           <label htmlFor="dashboard-end-date" className="mb-1.5 block text-xs font-bold text-slate-300">
-            To
+            {t("To")}
           </label>
           <input
             id="dashboard-end-date"
@@ -249,7 +251,7 @@ export default function HeatMapDashboard() {
         </div>
         <div>
           <label htmlFor="dashboard-district" className="mb-1.5 block text-xs font-bold text-slate-300">
-            CSV District
+            {t("CSV District")}
           </label>
           <select
             id="dashboard-district"
@@ -257,7 +259,7 @@ export default function HeatMapDashboard() {
             onChange={(event) => setDistrict(event.target.value)}
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
           >
-            <option value="">All districts</option>
+            <option value="">{t("All districts")}</option>
             {districts.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </div>
@@ -265,19 +267,19 @@ export default function HeatMapDashboard() {
 
       {error && (
         <p role="alert" className="rounded-xl border border-rose-700/50 bg-rose-950/40 p-3 text-sm text-rose-200">
-          {error}
+          {t(error)}
         </p>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-          <p className="text-xs font-bold text-slate-400">Audits in current selection</p>
+          <p className="text-xs font-bold text-slate-400">{t("Audits in current selection")}</p>
           <p className="mt-1 text-3xl font-black text-slate-100">
             {loading ? "—" : summary.total_audits.toLocaleString()}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-          <p className="text-xs font-bold text-slate-400">Violations in current selection</p>
+          <p className="text-xs font-bold text-slate-400">{t("Violations in current selection")}</p>
           <p className="mt-1 text-3xl font-black text-rose-300">
             {loading ? "—" : summary.total_violations.toLocaleString()}
           </p>
@@ -286,7 +288,7 @@ export default function HeatMapDashboard() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
-          <h2 className="text-sm font-extrabold">Store violation rate</h2>
+          <h2 className="text-sm font-extrabold">{t("Store violation rate")}</h2>
           <div className="flex flex-wrap gap-3 text-[10px] font-bold text-slate-400">
             <span className="text-emerald-300">● &lt;20%</span>
             <span className="text-amber-300">● 20–50%</span>
@@ -297,6 +299,7 @@ export default function HeatMapDashboard() {
           center={[16.5, 81.2]}
           zoom={7}
           scrollWheelZoom
+          aria-label={t("Store violation rate")}
           className="h-[380px] w-full sm:h-[480px]"
         >
           <TileLayer

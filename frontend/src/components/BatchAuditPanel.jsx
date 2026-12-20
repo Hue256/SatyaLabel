@@ -20,7 +20,7 @@ const STATUS_LABELS = {
   "manual-check": "Manual Check",
 };
 
-export default function BatchAuditPanel({ onAuditCompleted }) {
+export default function BatchAuditPanel({ onAuditCompleted, language = "en" }) {
   const [storeName, setStoreName] = useState("");
   const [district, setDistrict] = useState("");
   const [barcode, setBarcode] = useState("");
@@ -184,6 +184,7 @@ export default function BatchAuditPanel({ onAuditCompleted }) {
               key={cameraKey}
               onAudit={auditPack}
               busy={busy}
+              language={language}
             />
           </div>
         </div>

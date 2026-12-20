@@ -1,39 +1,34 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, Volume2, X } from "lucide-react";
 import { backendFetch, resolveAssetUrl, sendChatMessage } from "../api/client";
+import { translate } from "../i18n";
 
-const LANGUAGES = [
-  { code: "en", label: "EN" },
-  { code: "te", label: "TE" },
-  { code: "hi", label: "HI" },
-];
-
-export default function ChatWidget({ auditContext = null }) {
+export default function ChatWidget({ auditContext = null, language = "en" }) {
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState("en");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [chatError, setChatError] = useState("");
   const [speakingIndex, setSpeakingIndex] = useState(null);
   const audioRef = useRef(null);
+  const t = (message) => translate(language, message);
 
   const productName = auditContext?.extracted_fields?.product_name || "Scanned product";
-  const quickPrompts = auditContext
+  const quickPrompts = (auditContext
     ? ["Why this score?", "How to report this?"]
-    : ["What is Rule 26?", "How to check FSSAI?"];
+    : ["What is Rule 26?", "How to check FSSAI?"]).map(t);
 
   useEffect(() => {
     setMessages([
       {
         role: "assistant",
         content: auditContext
-          ? `I can answer questions about the latest audit for ${productName}.`
-          : "Ask me about Indian packaged-goods labels, Legal Metrology, or FSSAI.",
+          ? `${t("I can answer questions about the latest audit for")} ${productName}.`
+          : t("Ask me about Indian packaged-goods labels, Legal Metrology, or FSSAI."),
       },
     ]);
     setChatError("");
-  }, [auditContext, productName]);
+  }, [auditContext, productName, language]);
 
   useEffect(() => () => {
     audioRef.current?.pause();
@@ -62,7 +57,7 @@ export default function ChatWidget({ auditContext = null }) {
       }
       setMessages((current) => [...current, { role: "assistant", content: result.reply }]);
     } catch (requestError) {
-      setChatError(requestError.message || "The compliance assistant could not answer.");
+      setChatError(t(requestError.message || "The compliance assistant could not answer."));
     } finally {
       setLoading(false);
     }
@@ -84,17 +79,17 @@ export default function ChatWidget({ auditContext = null }) {
       });
       const result = await response.json();
       if (!response.ok) {
-        if (response.status === 403) throw new Error("This action requires a higher access role.");
-        if (response.status === 429) throw new Error("You’re making requests too quickly. Please wait and try again.");
-        if (response.status === 401) throw new Error("Please sign in to use speech playback.");
-        throw new Error(result.detail || "Could not play this response.");
+        if (response.status === 403) throw new Error(t("This action requires a higher access role."));
+        if (response.status === 429) throw new Error(t("You’re making requests too quickly. Please wait and try again."));
+        if (response.status === 401) throw new Error(t("Please sign in to use speech playback."));
+        throw new Error(t(result.detail || "Could not play this response."));
       }
       if (result.audio_url) {
         const audio = new Audio(resolveAssetUrl(result.audio_url));
         audioRef.current = audio;
         audio.onended = stopSpeaking;
         audio.onerror = () => {
-          setChatError("Audio playback failed. Please try again.");
+          setChatError(t("Audio playback failed. Please try again."));
           stopSpeaking();
         };
         await audio.play();
@@ -103,15 +98,15 @@ export default function ChatWidget({ auditContext = null }) {
         utterance.lang = { en: "en-IN", te: "te-IN", hi: "hi-IN" }[language];
         utterance.onend = stopSpeaking;
         utterance.onerror = () => {
-          setChatError("Audio playback failed. Please try again.");
+          setChatError(t("Audio playback failed. Please try again."));
           stopSpeaking();
         };
         window.speechSynthesis.speak(utterance);
       } else {
-        throw new Error("Audio playback is not available in this browser.");
+        throw new Error(t("Audio playback is not available in this browser."));
       }
     } catch (playbackError) {
-      setChatError(playbackError.message || "Could not play this response.");
+      setChatError(t(playbackError.message || "Could not play this response."));
       stopSpeaking();
     }
   };
@@ -126,13 +121,13 @@ export default function ChatWidget({ auditContext = null }) {
       {open && (
         <section
           role="dialog"
-          aria-label="SatyaLabel compliance chatbot"
+          aria-label={t("Compliance Assistant")}
           className="flex max-h-[75vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-950/95 shadow-2xl backdrop-blur sm:w-96"
         >
           <header className="border-b border-slate-800 bg-slate-900/90 p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-sm font-extrabold text-slate-100">Compliance Assistant</h2>
+                <h2 className="text-sm font-extrabold text-slate-100">{t("Compliance Assistant")}</h2>
                 <span
                   className={`mt-2 inline-flex max-w-full items-center gap-1.5 truncate rounded-full border px-2.5 py-1 text-[10px] font-bold ${
                     auditContext
@@ -140,26 +135,9 @@ export default function ChatWidget({ auditContext = null }) {
                       : "border-slate-700 bg-slate-950 text-slate-300"
                   }`}
                 >
-                  {auditContext ? "Product Context Active" : "General Assistant"}
+                  {auditContext ? t("Product Context Active") : t("General Assistant")}
                   {auditContext && <span className="truncate text-slate-400">· {productName}</span>}
                 </span>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {LANGUAGES.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    aria-pressed={language === item.code}
-                    onClick={() => setLanguage(item.code)}
-                    className={`min-h-[30px] rounded-full px-2 text-[10px] font-extrabold transition ${
-                      language === item.code
-                        ? "bg-emerald-500 text-slate-950"
-                        : "border border-slate-700 text-slate-300 hover:border-slate-500"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
               </div>
             </div>
           </header>
@@ -184,12 +162,12 @@ export default function ChatWidget({ auditContext = null }) {
                   {message.role === "assistant" && (
                     <button
                       type="button"
-                      aria-label={speakingIndex === index ? "Stop audio" : "Play response aloud"}
+                      aria-label={t(speakingIndex === index ? "Stop audio" : "Play response aloud")}
                       onClick={() => handleSpeak(message.content, index)}
-                      className="mt-2 inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-slate-700 px-2 text-[10px] font-bold text-emerald-300 hover:bg-slate-800"
+                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-slate-700 px-3 text-[10px] font-bold text-emerald-300 hover:bg-slate-800"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
-                      {speakingIndex === index ? "Stop" : "Listen"}
+                      {speakingIndex === index ? t("Stop audio") : t("Listen")}
                     </button>
                   )}
                 </div>
@@ -197,7 +175,7 @@ export default function ChatWidget({ auditContext = null }) {
             ))}
             {loading && (
               <p className="text-xs text-slate-400" role="status">
-                Thinking…
+                {t("Thinking…")}
               </p>
             )}
           </div>
@@ -210,7 +188,7 @@ export default function ChatWidget({ auditContext = null }) {
                   type="button"
                   disabled={loading}
                   onClick={() => askQuestion(prompt)}
-                  className="rounded-full border border-slate-700 px-2.5 py-1.5 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-11 rounded-full border border-slate-700 px-3 text-[10px] font-bold text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {prompt}
                 </button>
@@ -222,21 +200,21 @@ export default function ChatWidget({ auditContext = null }) {
               </p>
             )}
             <form onSubmit={handleSubmit} className="flex items-center gap-2">
-              <label htmlFor="chat-question" className="sr-only">Ask a compliance question</label>
+              <label htmlFor="chat-question" className="sr-only">{t("Ask a compliance question")}</label>
               <input
                 id="chat-question"
                 type="text"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Ask a question..."
+                placeholder={t("Ask a question...")}
                 disabled={loading}
-                className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
               <button
                 type="submit"
-                aria-label="Send message"
+                aria-label={t("Send message")}
                 disabled={loading || !input.trim()}
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl bg-emerald-500 text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -247,7 +225,7 @@ export default function ChatWidget({ auditContext = null }) {
 
       <button
         type="button"
-        aria-label={open ? "Close compliance assistant" : "Open compliance assistant"}
+        aria-label={t(open ? "Close compliance assistant" : "Open compliance assistant")}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-xl transition hover:bg-emerald-400"

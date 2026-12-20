@@ -4,6 +4,20 @@
 
 SatyaLabel turns any smartphone camera into an automated **Legal Metrology (Packaged Commodities) Rules, 2011** and **FSSAI Labelling Regulations** auditor. Shoppers snap front/back photos of a packaged product and receive a deterministic compliance audit, spoken **Telugu & Hindi** voice verdicts, and a downloadable **National Consumer Helpline (INGRAM)** grievance PDF.
 
+## Quick start (one command)
+
+From the repository root, run `.\start.ps1` in PowerShell on Windows or
+`./start.sh` in a Linux/macOS terminal. The scripts create a local Python
+virtual environment, install missing backend/test and frontend dependencies,
+initialize `backend/data/satyalabel.db`, and start the API and web app.
+Open [http://localhost:3000](http://localhost:3000); the API is at
+[http://localhost:8000](http://localhost:8000). Press `Ctrl+C` to stop both
+services in Linux/macOS. On Windows, close the backend and frontend terminal
+windows opened by the script.
+
+Set `GEMINI_API_KEY` in the repository-root `.env` (or `backend/.env`) to
+enable Gemini-powered chat and vision features.
+
 ---
 
 ## System Architecture

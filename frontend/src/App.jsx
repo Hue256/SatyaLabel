@@ -1,7 +1,6 @@
 ﻿import React, { lazy, Suspense, useEffect, useState } from "react";
 import BarcodeScanner from "./components/Capture/BarcodeScanner";
 import CameraCapture from "./components/Capture/CameraCapture";
-import AuditLogPanel from "./components/AuditLogPanel";
 import Scorecard from "./components/Dashboard/Scorecard";
 import ExtractedFieldsTable from "./components/Dashboard/ExtractedFieldsTable";
 import ViolationCard from "./components/Dashboard/ViolationCard";
@@ -10,8 +9,10 @@ import BatchAuditPanel from "./components/BatchAuditPanel";
 import LoginModal from "./components/LoginModal";
 import { auditByBarcode, auditLabel, downloadDashboardExport, logCsvExport } from "./api/client";
 import { clearAuthToken, getAuthToken, getCurrentUser } from "./api/auth";
+import { translate } from "./i18n";
 
 const HeatMapDashboard = lazy(() => import("./components/HeatMapDashboard"));
+const AuditLogPanel = lazy(() => import("./components/AuditLogPanel"));
 
 const OFFICIAL_RULES = [
   {
@@ -43,7 +44,8 @@ const OFFICIAL_RULES = [
   },
 ];
 
-function OfficialRuleIcons() {
+function OfficialRuleIcons({ language }) {
+  const t = (message) => translate(language, message);
   return (
     <div className="flex items-center gap-2">
       {OFFICIAL_RULES.map((rule) => (
@@ -52,12 +54,12 @@ function OfficialRuleIcons() {
           href={rule.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={rule.label}
-          className="group relative flex items-center justify-center w-9 h-9 rounded-full bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/60 transition"
+          aria-label={t(rule.label)}
+          className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/60 transition"
         >
           {rule.icon}
           <span className="pointer-events-none absolute right-0 top-11 z-20 w-56 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-[11px] font-medium leading-snug text-slate-100 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
-            {rule.tooltip}
+            {t(rule.tooltip)}
           </span>
         </a>
       ))}
@@ -138,6 +140,11 @@ export default function App() {
   const [chatAuditContext, setChatAuditContext] = useState(null);
   const [user, setUser] = useState(null);
   const [apiNotice, setApiNotice] = useState("");
+  const [language, setLanguage] = useState("en");
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   useEffect(() => {
     const handleApiNotice = (event) => {
@@ -179,8 +186,10 @@ export default function App() {
         apiNotice={apiNotice}
         setApiNotice={setApiNotice}
         onAuthenticated={handleAuthenticated}
+        language={language}
+        setLanguage={setLanguage}
       />
-      <ChatWidget auditContext={chatAuditContext ?? audit} />
+      <ChatWidget auditContext={chatAuditContext ?? audit} language={language} />
     </>
   );
 }
@@ -194,6 +203,8 @@ function AppScreen({
   apiNotice,
   setApiNotice,
   onAuthenticated,
+  language,
+  setLanguage,
 }) {
   const [mode, setMode] = useState("audit");
   const [barcode, setBarcode] = useState("");
@@ -207,6 +218,7 @@ function AppScreen({
   const [fallbackNotice, setFallbackNotice] = useState("");
   const [dashboardExportError, setDashboardExportError] = useState("");
   const canInspect = ["inspector", "admin"].includes(user?.role);
+  const t = (message) => translate(language, message);
 
   useEffect(() => {
     if (!canInspect && (mode === "batch" || mode === "dashboard")) {
@@ -227,11 +239,41 @@ function AppScreen({
     <LoginModal
       user={user}
       onAuthenticated={onAuthenticated}
+      language={language}
       onLogout={() => {
         setUser(null);
         setApiNotice("");
       }}
     />
+  );
+  const auditLogControl = user?.role === "admin" ? (
+    <Suspense fallback={null}>
+      <AuditLogPanel user={user} language={language} />
+    </Suspense>
+  ) : null;
+  const languageSelector = (
+    <div role="group" aria-label={t("Select language")} className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 p-0.5">
+      {[
+        { code: "en", label: "EN" },
+        { code: "te", label: "తెలుగు" },
+        { code: "hi", label: "हिन्दी" },
+      ].map((item) => (
+        <button
+          key={item.code}
+          type="button"
+          lang={item.code === "te" ? "te" : item.code === "hi" ? "hi" : "en"}
+          aria-pressed={language === item.code}
+          onClick={() => setLanguage(item.code)}
+          className={`min-h-11 rounded-full px-2 text-[11px] font-extrabold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 ${
+            language === item.code
+              ? "bg-emerald-500 text-slate-950"
+              : "text-slate-300 hover:bg-slate-800"
+          }`}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
   );
   const exportDashboard = async (format) => {
     setDashboardExportError("");
@@ -344,7 +386,7 @@ function AppScreen({
         <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center mb-5">
           <div className="w-8 h-8 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin" />
         </div>
-        <h2 className="text-2xl font-extrabold tracking-tight">{busyText}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight">{t(busyText)}</h2>
         <p className="text-slate-400 text-sm mt-2 max-w-sm">
           Verifying Legal Metrology &amp; FSSAI rules and generating voice verdict...
         </p>
@@ -374,7 +416,7 @@ function AppScreen({
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4">
         <div className="max-w-2xl mx-auto space-y-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="text-xs font-extrabold tracking-widest text-emerald-400 uppercase">
@@ -386,12 +428,13 @@ function AppScreen({
                   {sourceName}
                 </span>
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight mt-0.5">Audit report</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight mt-0.5">{t("Audit report")}</h1>
             </div>
-            <div className="flex items-center gap-2">
-              <OfficialRuleIcons />
-              <AuditLogPanel user={user} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <OfficialRuleIcons language={language} />
+              {auditLogControl}
               {loginControl}
+              {languageSelector}
               <button
                 type="button"
                 onClick={() => {
@@ -401,9 +444,9 @@ function AppScreen({
                   setError("");
                   setScannerOpen(false);
                 }}
-                className="px-4 py-2.5 rounded-full border border-slate-700 text-emerald-400 text-xs font-extrabold hover:bg-slate-900 transition"
+                className="min-h-11 px-4 py-2.5 rounded-full border border-slate-700 text-emerald-400 text-xs font-extrabold hover:bg-slate-900 transition"
               >
-                New audit
+                {t("New audit")}
               </button>
             </div>
           </div>
@@ -411,8 +454,8 @@ function AppScreen({
           {apiNotice && (
             <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
               <div className="flex items-center justify-between gap-3">
-                <span>{apiNotice}</span>
-                <button type="button" onClick={() => setApiNotice("")} aria-label="Dismiss message" className="text-amber-100">×</button>
+                <span>{t(apiNotice)}</span>
+                <button type="button" onClick={() => setApiNotice("")} aria-label={t("Dismiss message")} className="min-h-11 min-w-11 text-amber-100">×</button>
               </div>
             </div>
           )}
@@ -434,23 +477,30 @@ function AppScreen({
                 }}
                 className="mt-4 min-h-[44px] rounded-xl bg-amber-300 px-4 text-sm font-extrabold text-amber-950 hover:bg-amber-200 transition"
               >
-                Retake Label Photo
+                {t("Retake Label Photo")}
               </button>
             </div>
           ) : (
             <>
-              <Scorecard audit={audit} />
+              <Scorecard
+                audit={audit}
+                language={language}
+                onLanguageChange={setLanguage}
+              />
               <button
                 type="button"
                 onClick={recordCsvAndDownload}
                 className="w-full min-h-[44px] rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 text-sm font-extrabold text-emerald-300 hover:bg-emerald-500/20 transition"
               >
-                Download CSV Report
+                {t("Download CSV Report")}
               </button>
-              <ExtractedFieldsTable fields={audit.extracted_fields} />
+              <ExtractedFieldsTable
+                fields={audit.extracted_fields}
+                language={language}
+              />
 
               <div className="pt-2">
-                <h2 className="text-xl font-extrabold">Compliance findings</h2>
+                <h2 className="text-xl font-extrabold">{t("Compliance findings")}</h2>
                 <p className="text-sm text-slate-400 mt-1">
                   Every flag is tied to a deterministic check and statutory reference.
                 </p>
@@ -459,12 +509,16 @@ function AppScreen({
               {audit.violations?.length ? (
                 <div className="space-y-3">
                   {audit.violations.map((item) => (
-                    <ViolationCard key={item.code} violation={item} />
+                    <ViolationCard
+                      key={item.code}
+                      violation={item}
+                      language={language}
+                    />
                   ))}
                 </div>
               ) : (
                 <div className="rounded-2xl bg-emerald-950/50 border border-emerald-700/40 p-5">
-                  <p className="font-extrabold text-emerald-300 text-base">No violations detected</p>
+                  <p className="font-extrabold text-emerald-300 text-base">{t("No violations detected")}</p>
                   <p className="text-sm text-emerald-200/80 mt-1">
                     The supplied product passed all deterministic Legal Metrology and FSSAI checks.
                   </p>
@@ -479,40 +533,41 @@ function AppScreen({
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4">
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="mx-auto w-full max-w-2xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
             <span className="text-xs font-extrabold tracking-widest text-emerald-400 uppercase">
               SATYALABEL
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <OfficialRuleIcons />
-            <AuditLogPanel user={user} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <OfficialRuleIcons language={language} />
+            {auditLogControl}
             {loginControl}
+            {languageSelector}
           </div>
         </div>
 
         {apiNotice && (
           <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
             <div className="flex items-center justify-between gap-3">
-              <span>{apiNotice}</span>
-              <button type="button" onClick={() => setApiNotice("")} aria-label="Dismiss message" className="text-amber-100">×</button>
+              <span>{t(apiNotice)}</span>
+              <button type="button" onClick={() => setApiNotice("")} aria-label={t("Dismiss message")} className="min-h-11 min-w-11 text-amber-100">×</button>
             </div>
           </div>
         )}
 
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Scan a barcode. Know the truth.
+            {t("Scan a barcode. Know the truth.")}
           </h1>
           <p className="text-slate-400 text-base max-w-lg mt-2">
-            Instant Legal Metrology &amp; FSSAI compliance auditing for packaged commodities sold in India.
+            {t("Instant Legal Metrology & FSSAI compliance auditing for packaged commodities sold in India.")}
           </p>
         </div>
 
-        <div role="tablist" aria-label="SatyaLabel modes" className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 p-1.5 sm:grid-cols-4">
+        <div role="tablist" aria-label={t("SatyaLabel modes")} className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 p-1.5 sm:grid-cols-4">
           <button
             type="button"
             role="tab"
@@ -524,9 +579,9 @@ function AppScreen({
                 : "text-slate-300 hover:bg-slate-800"
             }`}
           >
-            <span className="block text-sm font-extrabold">Label Audit</span>
+            <span className="block text-sm font-extrabold">{t("Label Audit")}</span>
             <span className={`block text-[10px] font-bold ${mode === "audit" ? "text-slate-800" : "text-slate-500"}`}>
-              Mode 1 · Active
+              {t("Mode 1 · Active")}
             </span>
           </button>
           {canInspect && (
@@ -541,9 +596,9 @@ function AppScreen({
                 : "text-slate-300 hover:bg-slate-800"
             }`}
           >
-            <span className="block text-xs font-extrabold sm:text-sm">Store Audit (Batch)</span>
+            <span className="block text-xs font-extrabold sm:text-sm">{t("Store Audit (Batch)")}</span>
             <span className={`block text-[10px] font-bold ${mode === "batch" ? "text-slate-800" : "text-slate-500"}`}>
-              Multi-item
+              {t("Multi-item")}
             </span>
           </button>
           )}
@@ -558,9 +613,9 @@ function AppScreen({
                 : "text-slate-300 hover:bg-slate-800"
             }`}
           >
-            <span className="block text-sm font-extrabold">2D Verify (GS1)</span>
+            <span className="block text-sm font-extrabold">{t("2D Verify (GS1)")}</span>
             <span className={`block text-[10px] font-bold ${mode === "verify" ? "text-slate-800" : "text-slate-500"}`}>
-              Mode 2 · Coming soon
+              {t("Mode 2 · Coming soon")}
             </span>
           </button>
           {canInspect && (
@@ -575,9 +630,9 @@ function AppScreen({
                 : "text-slate-300 hover:bg-slate-800"
             }`}
           >
-            <span className="block text-xs font-extrabold sm:text-sm">Heat-Map Dashboard</span>
+            <span className="block text-xs font-extrabold sm:text-sm">{t("Heat-Map Dashboard")}</span>
             <span className={`block text-[10px] font-bold ${mode === "dashboard" ? "text-slate-800" : "text-slate-500"}`}>
-              Inspector view
+              {t("Inspector view")}
             </span>
           </button>
           )}
@@ -587,17 +642,17 @@ function AppScreen({
           <>
             <section className="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
               <div>
-                <h2 className="text-lg font-extrabold">Audit the product label</h2>
+                <h2 className="text-lg font-extrabold">{t("Audit the product label")}</h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Upload clear front and back photos. The front photo is required; the back is optional.
+                  {t("Upload clear front and back photos. The front photo is required; the back is optional.")}
                 </p>
               </div>
-              <CameraCapture onAudit={handlePhotoAudit} busy={busy} />
+              <CameraCapture onAudit={handlePhotoAudit} busy={busy} language={language} />
             </section>
 
             <details className="rounded-2xl bg-slate-900/70 border border-slate-800 px-4 sm:px-5">
               <summary className="cursor-pointer py-4 text-sm font-extrabold text-slate-200">
-                Optional: Cross-check with barcode
+                {t("Optional: Cross-check with barcode")}
               </summary>
               <div className="space-y-3 pb-4">
                 <form onSubmit={handleSubmit} className="flex items-center gap-2">
@@ -606,7 +661,7 @@ function AppScreen({
                     id="barcode-input"
                     type="text"
                     inputMode="numeric"
-                    placeholder="Enter barcode number"
+                    placeholder={t("Enter barcode number")}
                     value={barcode}
                     onChange={(event) => setBarcode(event.target.value)}
                     className="min-w-0 flex-1 rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-base text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition"
@@ -615,7 +670,7 @@ function AppScreen({
                     type="submit"
                     className="shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 text-sm transition"
                   >
-                    Audit
+                    {t("Audit")}
                   </button>
                 </form>
 
@@ -629,7 +684,7 @@ function AppScreen({
                       : "border-slate-700 bg-slate-950 text-slate-200 hover:border-emerald-500/50"
                   }`}
                 >
-                  {scannerOpen ? "Close live barcode scanner" : "Scan barcode with camera"}
+                  {t(scannerOpen ? "Close live barcode scanner" : "Scan barcode with camera")}
                 </button>
 
                 {scannerOpen && (
@@ -648,7 +703,7 @@ function AppScreen({
 
                 <details className="rounded-xl border border-slate-800 bg-slate-950/50 px-3">
                   <summary className="cursor-pointer py-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Try sample products
+                    {t("Try sample products")}
                   </summary>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-3">
                     {DEMO_BARCODES.map((item) => (
@@ -684,16 +739,19 @@ function AppScreen({
             </details>
           </>
         ) : mode === "batch" && canInspect ? (
-          <BatchAuditPanel onAuditCompleted={onAuditContextChange} />
+          <BatchAuditPanel
+            onAuditCompleted={onAuditContextChange}
+            language={language}
+          />
         ) : mode === "dashboard" && canInspect ? (
           <Suspense
             fallback={
               <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm font-bold text-slate-300">
-                Loading compliance heat map...
+                {t("Loading compliance heat map...")}
               </div>
             }
           >
-            <HeatMapDashboard />
+            <HeatMapDashboard language={language} />
           </Suspense>
         ) : mode === "verify" ? (
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 text-center">
@@ -717,7 +775,7 @@ function AppScreen({
             onClick={() => setHistoryOpen((open) => !open)}
             className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-800/60 transition"
           >
-            <span className="text-sm font-extrabold text-slate-100">History &amp; Dashboard</span>
+            <span className="text-sm font-extrabold text-slate-100">{t("History & Dashboard")}</span>
             <span className="text-xs text-slate-400">{history.length} saved scans {historyOpen ? "−" : "+"}</span>
           </button>
           {historyOpen && (
@@ -730,21 +788,21 @@ function AppScreen({
                   { label: "RED · Non-Compliant", count: history.filter((entry) => entry.status === "RED").length, tone: "text-rose-300" },
                 ].map((stat) => (
                   <div key={stat.label} className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
-                    <p className="text-[10px] leading-tight font-bold text-slate-400">{stat.label}</p>
+                    <p className="text-[10px] leading-tight font-bold text-slate-400">{t(stat.label)}</p>
                     <p className={`mt-1 text-2xl font-black ${stat.tone}`}>{stat.count}</p>
                   </div>
                 ))}
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-extrabold">Top Flagged Rules</h2>
+                <h2 className="text-sm font-extrabold">{t("Top Flagged Rules")}</h2>
                 <button
                   type="button"
                   disabled={!history.length}
                   onClick={clearHistory}
                   className="text-xs font-bold text-rose-300 hover:text-rose-200 disabled:text-slate-600 disabled:cursor-not-allowed"
                 >
-                  Clear History
+                  {t("Clear History")}
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -776,17 +834,17 @@ function AppScreen({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-slate-500">No flagged rules in saved scans.</p>
+                <p className="text-xs text-slate-500">{t("No flagged rules in saved scans.")}</p>
               )}
 
               <div className="space-y-2">
-                <label htmlFor="history-search" className="sr-only">Search scan history</label>
+                <label htmlFor="history-search" className="sr-only">{t("Search scan history")}</label>
                 <input
                   id="history-search"
                   type="search"
                   value={historySearch}
                   onChange={(event) => setHistorySearch(event.target.value)}
-                  placeholder="Search product name or barcode"
+                  placeholder={t("Search product name or barcode")}
                   className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
                 />
                 {filteredHistory.length ? (
@@ -819,7 +877,7 @@ function AppScreen({
                   </ul>
                 ) : (
                   <p className="text-xs text-slate-500">
-                    {history.length ? "No scans match your search." : "Completed audits will appear here."}
+                    {t(history.length ? "No scans match your search." : "Completed audits will appear here.")}
                   </p>
                 )}
               </div>
@@ -831,14 +889,14 @@ function AppScreen({
         {fallbackNotice && (
           <div className="rounded-2xl bg-amber-950/60 border border-amber-700/60 p-4 text-amber-200">
             <p className="font-extrabold text-sm">Agentic fallback triggered</p>
-            <p className="text-xs mt-1">{fallbackNotice}</p>
+            <p className="text-xs mt-1">{t(fallbackNotice)}</p>
           </div>
         )}
 
         {error && (
           <div className="rounded-2xl bg-rose-950/70 border border-rose-700/60 p-4 text-rose-200">
             <p className="font-extrabold text-sm">Audit couldn&apos;t run</p>
-            <p className="text-xs mt-1">{error}</p>
+            <p className="text-xs mt-1">{t(error)}</p>
           </div>
         )}
 
